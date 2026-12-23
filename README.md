@@ -1,4 +1,4 @@
-# WinD-Plus (`WinD.exe`)
+# WinD-Plus (`WinD-Plus.exe`)
 
 A lightweight, zero-dependency Windows utility that customizes **`Win + D`** behavior on multi-monitor setups.
 
@@ -20,8 +20,8 @@ By default, pressing `Win + D` on Windows minimizes windows across **all** monit
 
 ## Usage
 
-1. Download `WinD.exe` from the [Releases](https://github.com/ok365/WinD-Plus/releases) page.
-2. Run `WinD.exe` (no installation needed).
+1. Download `WinD-Plus.exe` from the [Releases](https://github.com/ok365/WinD-Plus/releases) page.
+2. Run `WinD-Plus.exe` (no installation needed).
 3. Use the system tray icon or settings window to choose your preferred `Win + D` mode.
 
 ## Build from Source
@@ -42,7 +42,7 @@ cmake -S . -B build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-The output binary will be at `build/WinD.exe`.
+The output binary will be at `build/WinD-Plus.exe`.
 
 ## License & Attribution
 

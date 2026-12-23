@@ -44,13 +44,13 @@ jobs:
       - name: Check output binary
         shell: pwsh
         run: |
-          Get-Item "build/WinD.exe" | Select-Object Name, Length
+          Get-Item "build/WinD-Plus.exe" | Select-Object Name, Length
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           name: WinD-Plus ${{ github.ref_name }}
-          files: build/WinD.exe
+          files: build/WinD-Plus.exe
           generate_release_notes: true
           draft: false
           prerelease: false

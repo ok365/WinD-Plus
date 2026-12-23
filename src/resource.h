@@ -23,3 +23,4 @@
 #define IDM_TRAY_EXIT            2007
 #define IDM_TRAY_WEBSITE         2008
 #define IDM_TRAY_GITHUB          2009
+#define IDM_TRAY_OPEN_DIR        2010

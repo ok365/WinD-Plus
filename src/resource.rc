@@ -8,7 +8,7 @@ IDI_APP_ICON ICON "icon.ico"
 
 IDD_SETTINGS_DIALOG DIALOGEX 0, 0, 286, 176
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
-CAPTION "WinD-Plus v1.0.0"
+CAPTION "WinD-Plus v1.1.0"
 FONT 9, "Segoe UI", 400, 0, 0x1
 BEGIN
     GROUPBOX        "Win+D Shortcut Behavior",IDC_GROUP_MODE,10,8,266,82
@@ -27,8 +27,8 @@ BEGIN
 END
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 1,0,0,0
- PRODUCTVERSION 1,0,0,0
+ FILEVERSION 1,1,0,0
+ PRODUCTVERSION 1,1,0,0
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
  FILEOS 0x40004L
@@ -41,12 +41,12 @@ BEGIN
         BEGIN
             VALUE "Comments", "GPL-3.0 | https://it365.janqi.com/win-d-plus/"
             VALUE "FileDescription", "WinD-Plus Multi-Monitor Win+D Utility"
-            VALUE "FileVersion", "1.0.0.0"
-            VALUE "InternalName", "WinD"
+            VALUE "FileVersion", "1.1.0.0"
+            VALUE "InternalName", "WinD-Plus"
             VALUE "LegalCopyright", "GPL-3.0 | https://it365.janqi.com/win-d-plus/"
-            VALUE "OriginalFilename", "WinD.exe"
+            VALUE "OriginalFilename", "WinD-Plus.exe"
             VALUE "ProductName", "WinD-Plus"
-            VALUE "ProductVersion", "1.0.0.0"
+            VALUE "ProductVersion", "1.1.0.0"
         END
     END
     BLOCK "VarFileInfo"

@@ -2,12 +2,12 @@ cmake_minimum_required(VERSION 3.20)
 
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(WinD VERSION 1.0.0 LANGUAGES CXX)
+project(WinD-Plus VERSION 1.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_executable(WinD WIN32
+add_executable(WinD-Plus WIN32
     src/main.cpp
     src/config.cpp
     src/window_manager.cpp
@@ -15,12 +15,12 @@ add_executable(WinD WIN32
     src/app.manifest
 )
 
-target_include_directories(WinD PRIVATE
+target_include_directories(WinD-Plus PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_CURRENT_BINARY_DIR}
 )
 
-target_compile_definitions(WinD PRIVATE
+target_compile_definitions(WinD-Plus PRIVATE
     UNICODE
     _UNICODE
     NOMINMAX
@@ -29,17 +29,17 @@ target_compile_definitions(WinD PRIVATE
 )
 
 if(MSVC)
-    target_compile_options(WinD PRIVATE
+    target_compile_options(WinD-Plus PRIVATE
         /utf-8
         /W4
         /O2
     )
-    target_link_options(WinD PRIVATE
+    target_link_options(WinD-Plus PRIVATE
         /SUBSYSTEM:WINDOWS
     )
 endif()
 
-target_link_libraries(WinD PRIVATE
+target_link_libraries(WinD-Plus PRIVATE
     user32
     shell32
     comctl32

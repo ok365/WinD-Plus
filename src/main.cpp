@@ -163,6 +163,8 @@ void ShowTrayMenu(HWND hwnd) {
     AppendMenuW(menu, MF_STRING | (g_config.autoStart ? MF_CHECKED : 0),
                 IDM_TRAY_AUTOSTART, L"Run at Windows Startup");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(menu, MF_STRING, IDM_TRAY_OPEN_DIR, L"Open App Folder");
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, IDM_TRAY_EXIT, L"Exit");
 
     POINT pt = {};
@@ -194,6 +196,19 @@ void ToggleAutoStart(HWND hwnd) {
     if (SetAutoStart(target)) {
         g_config.autoStart = target;
         SyncDialogControls(hwnd);
+    }
+}
+
+void OpenAppDirectory() {
+    wchar_t exePath[MAX_PATH] = {};
+    if (GetModuleFileNameW(nullptr, exePath, MAX_PATH) == 0) {
+        return;
+    }
+    std::wstring path(exePath);
+    size_t pos = path.find_last_of(L"\\/");
+    if (pos != std::wstring::npos) {
+        std::wstring dir = path.substr(0, pos);
+        ShellExecuteW(nullptr, L"open", dir.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
     }
 }
 
@@ -313,6 +328,10 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
 
                 case IDM_TRAY_GITHUB:
                     ShellExecuteW(nullptr, L"open", APP_GITHUB_URL, nullptr, nullptr, SW_SHOWNORMAL);
+                    return TRUE;
+
+                case IDM_TRAY_OPEN_DIR:
+                    OpenAppDirectory();
                     return TRUE;
 
                 case IDC_BTN_HIDE:
