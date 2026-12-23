@@ -1,0 +1,58 @@
+name: Release WinD-Plus
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    # Pin to fixed Windows runner image instead of windows-latest
+    runs-on: windows-2025
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js for SVG to ICO conversion
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Convert icon.svg to icon.ico
+        shell: pwsh
+        run: |
+          npm install --prefix "scripts" --no-save @resvg/resvg-js@2.6.2
+          node "scripts/svg-to-ico.mjs" "assets/icon.svg" "build/icon.ico"
+
+      - name: Setup MSVC x64 toolchain
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure CMake (MSVC Static /MT)
+        run: |
+          cmake -S "." -B "build" -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build Release
+        run: |
+          cmake --build "build"
+
+      - name: Check output binary
+        shell: pwsh
+        run: |
+          Get-Item "build/WinD.exe" | Select-Object Name, Length
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: WinD-Plus ${{ github.ref_name }}
+          files: build/WinD.exe
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

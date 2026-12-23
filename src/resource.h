@@ -1,0 +1,24 @@
+#pragma once
+
+#define IDI_APP_ICON             100
+
+#define IDD_SETTINGS_DIALOG      101
+#define IDC_GROUP_MODE           1001
+#define IDC_RADIO_ACTIVE_WIN     1002
+#define IDC_RADIO_CURSOR         1003
+#define IDC_RADIO_DEFAULT        1004
+#define IDC_CHK_ENABLED          1005
+#define IDC_CHK_AUTOSTART        1006
+#define IDC_LBL_STATUS           1007
+#define IDC_BTN_HIDE             1008
+#define IDC_BTN_EXIT             1009
+#define IDC_LINK_WEBSITE         1010
+#define IDC_LINK_GITHUB          1011
+
+#define IDM_TRAY_TOGGLE_WINDOW   2001
+#define IDM_TRAY_MODE_ACTIVE     2002
+#define IDM_TRAY_MODE_CURSOR     2003
+#define IDM_TRAY_MODE_DEFAULT    2004
+#define IDM_TRAY_ENABLED         2005
+#define IDM_TRAY_AUTOSTART       2006
+#define IDM_TRAY_EXIT            2007

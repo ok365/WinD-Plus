@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B132B"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="winGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed rounded square for crisp rendering at 16px/20px/24px -->
+  <rect x="4" y="4" width="248" height="248" rx="44" fill="url(#bgGrad)"/>
+
+  <!-- Bold Windows 4-pane logo (high contrast, clean grid) -->
+  <g fill="url(#winGrad)">
+    <rect x="30" y="30" width="66" height="66" rx="6"/>
+    <rect x="108" y="30" width="66" height="66" rx="6"/>
+    <rect x="30" y="108" width="66" height="66" rx="6"/>
+    <rect x="108" y="108" width="66" height="66" rx="6"/>
+  </g>
+
+  <!-- High-contrast solid badge for letter "D" (bottom-right, no thin stroke blur) -->
+  <rect x="116" y="116" width="128" height="128" rx="28" fill="#0B132B"/>
+  <rect x="124" y="124" width="112" height="112" rx="22" fill="#2563EB"/>
+
+  <!-- Extra-bold vector capital letter "D" -->
+  <path fill="#FFFFFF" d="
+    M 148 142
+    L 182 142
+    C 208 142, 222 156, 222 180
+    C 222 204, 208 218, 182 218
+    L 148 218
+    Z
+    M 168 160
+    L 168 200
+    L 181 200
+    C 195 200, 202 193, 202 180
+    C 202 167, 195 160, 181 160
+    Z
+  " fill-rule="evenodd"/>
+</svg>

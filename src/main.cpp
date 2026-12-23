@@ -1,0 +1,407 @@
+#include "app_info.h"
+#include "config.h"
+#include "resource.h"
+#include "window_manager.h"
+
+#include <windows.h>
+#include <shellapi.h>
+#include <commctrl.h>
+#include <string>
+
+namespace {
+
+constexpr UINT WM_APP_TRAY = WM_APP + 1;
+constexpr UINT WM_APP_TOGGLE_DESKTOP = WM_APP + 2;
+constexpr UINT WM_APP_SHOW_WINDOW = WM_APP + 3;
+constexpr UINT kTrayIconId = 1;
+
+HINSTANCE g_hInst = nullptr;
+HWND g_mainHwnd = nullptr;
+HHOOK g_keyboardHook = nullptr;
+UINT g_taskbarCreatedMsg = 0;
+
+AppConfig g_config;
+WindowManager g_windowManager;
+NOTIFYICONDATAW g_nid = {};
+
+void SendDummyKeyToSuppressStartMenu() {
+    INPUT inputs[2] = {};
+    inputs[0].type = INPUT_KEYBOARD;
+    inputs[0].ki.wVk = 0xFF;
+    inputs[1].type = INPUT_KEYBOARD;
+    inputs[1].ki.wVk = 0xFF;
+    inputs[1].ki.dwFlags = KEYEVENTF_KEYUP;
+    SendInput(2, inputs, sizeof(INPUT));
+}
+
+bool IsWinKeyPressed() {
+    return (GetAsyncKeyState(VK_LWIN) & 0x8000) != 0 ||
+           (GetAsyncKeyState(VK_RWIN) & 0x8000) != 0;
+}
+
+bool IsOtherModifierPressed() {
+    return (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0 ||
+           (GetAsyncKeyState(VK_MENU) & 0x8000) != 0 ||
+           (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
+}
+
+LRESULT CALLBACK LowLevelKeyboardProc(int nCode, WPARAM wParam, LPARAM lParam) {
+    if (nCode == HC_ACTION && (wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN)) {
+        const auto* kbd = reinterpret_cast<const KBDLLHOOKSTRUCT*>(lParam);
+        const bool isInjected = (kbd->flags & LLKHF_INJECTED) != 0;
+
+        if (!isInjected && kbd->vkCode == 'D' && IsWinKeyPressed() && !IsOtherModifierPressed()) {
+            if (g_config.enabled && g_config.mode != DesktopMode::WindowsDefault &&
+                GetSystemMetrics(SM_CMONITORS) > 1) {
+                SendDummyKeyToSuppressStartMenu();
+                if (g_mainHwnd != nullptr) {
+                    PostMessageW(g_mainHwnd, WM_APP_TOGGLE_DESKTOP, 0, 0);
+                }
+                return 1; // Swallow Win+D so Windows does not minimize all monitors.
+            }
+        }
+    }
+    return CallNextHookEx(g_keyboardHook, nCode, wParam, lParam);
+}
+
+void AddTrayIcon(HWND hwnd) {
+    ZeroMemory(&g_nid, sizeof(g_nid));
+    g_nid.cbSize = sizeof(NOTIFYICONDATAW);
+    g_nid.hWnd = hwnd;
+    g_nid.uID = kTrayIconId;
+    g_nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
+    g_nid.uCallbackMessage = WM_APP_TRAY;
+    g_nid.hIcon = static_cast<HICON>(LoadImageW(
+        g_hInst, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
+        GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR));
+    if (g_nid.hIcon == nullptr) {
+        g_nid.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+    }
+    wcsncpy_s(g_nid.szTip, APP_TITLE_W, _TRUNCATE);
+    Shell_NotifyIconW(NIM_ADD, &g_nid);
+}
+
+void RemoveTrayIcon() {
+    if (g_nid.hWnd != nullptr) {
+        Shell_NotifyIconW(NIM_DELETE, &g_nid);
+    }
+}
+
+void UpdateStatusLabel(HWND hwnd) {
+    std::wstring status = L"Status: ";
+    if (!g_config.enabled) {
+        status += L"Paused (using Windows default Win+D)";
+    } else {
+        switch (g_config.mode) {
+            case DesktopMode::ActiveWindowMonitor:
+                status += L"Active - Focused Window Monitor";
+                break;
+            case DesktopMode::CursorMonitor:
+                status += L"Active - Cursor Monitor";
+                break;
+            case DesktopMode::WindowsDefault:
+                status += L"Active - Windows Default";
+                break;
+        }
+    }
+    SetDlgItemTextW(hwnd, IDC_LBL_STATUS, status.c_str());
+}
+
+void SyncDialogControls(HWND hwnd) {
+    CheckRadioButton(
+        hwnd,
+        IDC_RADIO_ACTIVE_WIN,
+        IDC_RADIO_DEFAULT,
+        g_config.mode == DesktopMode::ActiveWindowMonitor ? IDC_RADIO_ACTIVE_WIN :
+        g_config.mode == DesktopMode::CursorMonitor ? IDC_RADIO_CURSOR : IDC_RADIO_DEFAULT
+    );
+    CheckDlgButton(hwnd, IDC_CHK_ENABLED, g_config.enabled ? BST_CHECKED : BST_UNCHECKED);
+    CheckDlgButton(hwnd, IDC_CHK_AUTOSTART, g_config.autoStart ? BST_CHECKED : BST_UNCHECKED);
+    UpdateStatusLabel(hwnd);
+}
+
+void ShowSettingsWindow(HWND hwnd) {
+    ShowWindow(hwnd, SW_RESTORE);
+    ShowWindow(hwnd, SW_SHOW);
+    SetForegroundWindow(hwnd);
+}
+
+void HideSettingsWindow(HWND hwnd) {
+    ShowWindow(hwnd, SW_HIDE);
+}
+
+void ToggleSettingsWindow(HWND hwnd) {
+    if (IsWindowVisible(hwnd) && !IsIconic(hwnd)) {
+        HideSettingsWindow(hwnd);
+    } else {
+        ShowSettingsWindow(hwnd);
+    }
+}
+
+void ShowTrayMenu(HWND hwnd) {
+    HMENU menu = CreatePopupMenu();
+    if (menu == nullptr) {
+        return;
+    }
+
+    const bool visible = IsWindowVisible(hwnd) && !IsIconic(hwnd);
+    AppendMenuW(menu, MF_STRING, IDM_TRAY_TOGGLE_WINDOW, visible ? L"Hide Settings" : L"Show Settings");
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+
+    AppendMenuW(menu, MF_STRING | (g_config.mode == DesktopMode::ActiveWindowMonitor ? MF_CHECKED : 0),
+                IDM_TRAY_MODE_ACTIVE, L"Mode 1: Active Window Monitor");
+    AppendMenuW(menu, MF_STRING | (g_config.mode == DesktopMode::CursorMonitor ? MF_CHECKED : 0),
+                IDM_TRAY_MODE_CURSOR, L"Mode 2: Cursor Monitor");
+    AppendMenuW(menu, MF_STRING | (g_config.mode == DesktopMode::WindowsDefault ? MF_CHECKED : 0),
+                IDM_TRAY_MODE_DEFAULT, L"Mode 3: Windows Default");
+
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(menu, MF_STRING | (g_config.enabled ? MF_CHECKED : 0),
+                IDM_TRAY_ENABLED, L"Enable Win+D Override");
+    AppendMenuW(menu, MF_STRING | (g_config.autoStart ? MF_CHECKED : 0),
+                IDM_TRAY_AUTOSTART, L"Run at Windows Startup");
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(menu, MF_STRING, IDM_TRAY_EXIT, L"Exit");
+
+    POINT pt = {};
+    GetCursorPos(&pt);
+    SetForegroundWindow(hwnd);
+    TrackPopupMenu(menu, TPM_RIGHTBUTTON | TPM_BOTTOMALIGN, pt.x, pt.y, 0, hwnd, nullptr);
+    PostMessageW(hwnd, WM_NULL, 0, 0);
+    DestroyMenu(menu);
+}
+
+void ApplyModeChange(HWND hwnd, DesktopMode mode) {
+    if (g_config.mode != mode) {
+        g_config.mode = mode;
+        g_windowManager.ClearHistory();
+        SaveConfig(g_config);
+        SyncDialogControls(hwnd);
+    }
+}
+
+void ToggleEnabled(HWND hwnd) {
+    g_config.enabled = !g_config.enabled;
+    g_windowManager.ClearHistory();
+    SaveConfig(g_config);
+    SyncDialogControls(hwnd);
+}
+
+void ToggleAutoStart(HWND hwnd) {
+    bool target = !g_config.autoStart;
+    if (SetAutoStart(target)) {
+        g_config.autoStart = target;
+        SyncDialogControls(hwnd);
+    }
+}
+
+INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    (void)lParam;
+    if (g_taskbarCreatedMsg != 0 && msg == g_taskbarCreatedMsg) {
+        AddTrayIcon(hwnd);
+        return TRUE;
+    }
+
+    switch (msg) {
+        case WM_INITDIALOG: {
+            g_mainHwnd = hwnd;
+            SetWindowTextW(hwnd, APP_TITLE_W);
+            HICON hBigIcon = static_cast<HICON>(LoadImageW(
+                g_hInst, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
+                GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR));
+            HICON hSmallIcon = static_cast<HICON>(LoadImageW(
+                g_hInst, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
+                GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR));
+            SendMessageW(hwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(hBigIcon ? hBigIcon : LoadIconW(nullptr, IDI_APPLICATION)));
+            SendMessageW(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(hSmallIcon ? hSmallIcon : LoadIconW(nullptr, IDI_APPLICATION)));
+            AddTrayIcon(hwnd);
+            SyncDialogControls(hwnd);
+            return TRUE;
+        }
+
+        case WM_APP_TRAY: {
+            UINT trayEvent = LOWORD(lParam);
+            if (trayEvent == WM_LBUTTONUP) {
+                ToggleSettingsWindow(hwnd);
+            } else if (trayEvent == WM_RBUTTONUP || trayEvent == WM_CONTEXTMENU) {
+                ShowTrayMenu(hwnd);
+            }
+            return TRUE;
+        }
+
+        case WM_APP_TOGGLE_DESKTOP: {
+            g_windowManager.ToggleDesktopForMode(g_config.mode, hwnd);
+            return TRUE;
+        }
+
+        case WM_APP_SHOW_WINDOW: {
+            ShowSettingsWindow(hwnd);
+            return TRUE;
+        }
+
+        case WM_TIMER: {
+            if (wParam == 1001) {
+                KillTimer(hwnd, 1001);
+                g_windowManager.EnsureDesktopFocusIfMinimized();
+            }
+            return TRUE;
+        }
+
+        case WM_NOTIFY: {
+            const auto* nmhdr = reinterpret_cast<const NMHDR*>(lParam);
+            if (nmhdr != nullptr && (nmhdr->code == NM_CLICK || nmhdr->code == NM_RETURN)) {
+                if (nmhdr->idFrom == IDC_LINK_WEBSITE) {
+                    ShellExecuteW(nullptr, L"open", APP_WEBSITE_URL, nullptr, nullptr, SW_SHOWNORMAL);
+                    return TRUE;
+                }
+                if (nmhdr->idFrom == IDC_LINK_GITHUB) {
+                    ShellExecuteW(nullptr, L"open", APP_GITHUB_URL, nullptr, nullptr, SW_SHOWNORMAL);
+                    return TRUE;
+                }
+            }
+            break;
+        }
+
+        case WM_COMMAND: {
+            const WORD id = LOWORD(wParam);
+            switch (id) {
+                case IDC_RADIO_ACTIVE_WIN:
+                case IDM_TRAY_MODE_ACTIVE:
+                    ApplyModeChange(hwnd, DesktopMode::ActiveWindowMonitor);
+                    return TRUE;
+
+                case IDC_RADIO_CURSOR:
+                case IDM_TRAY_MODE_CURSOR:
+                    ApplyModeChange(hwnd, DesktopMode::CursorMonitor);
+                    return TRUE;
+
+                case IDC_RADIO_DEFAULT:
+                case IDM_TRAY_MODE_DEFAULT:
+                    ApplyModeChange(hwnd, DesktopMode::WindowsDefault);
+                    return TRUE;
+
+                case IDC_CHK_ENABLED:
+                    g_config.enabled = (IsDlgButtonChecked(hwnd, IDC_CHK_ENABLED) == BST_CHECKED);
+                    g_windowManager.ClearHistory();
+                    SaveConfig(g_config);
+                    UpdateStatusLabel(hwnd);
+                    return TRUE;
+
+                case IDM_TRAY_ENABLED:
+                    ToggleEnabled(hwnd);
+                    return TRUE;
+
+                case IDC_CHK_AUTOSTART: {
+                    bool target = (IsDlgButtonChecked(hwnd, IDC_CHK_AUTOSTART) == BST_CHECKED);
+                    if (SetAutoStart(target)) {
+                        g_config.autoStart = target;
+                    } else {
+                        CheckDlgButton(hwnd, IDC_CHK_AUTOSTART, g_config.autoStart ? BST_CHECKED : BST_UNCHECKED);
+                    }
+                    return TRUE;
+                }
+
+                case IDM_TRAY_AUTOSTART:
+                    ToggleAutoStart(hwnd);
+                    return TRUE;
+
+                case IDM_TRAY_TOGGLE_WINDOW:
+                    ToggleSettingsWindow(hwnd);
+                    return TRUE;
+
+                case IDC_BTN_HIDE:
+                    HideSettingsWindow(hwnd);
+                    return TRUE;
+
+                case IDC_BTN_EXIT:
+                case IDM_TRAY_EXIT:
+                    DestroyWindow(hwnd);
+                    return TRUE;
+            }
+            break;
+        }
+
+        case WM_CLOSE:
+            HideSettingsWindow(hwnd);
+            return TRUE;
+
+        case WM_DESTROY:
+            RemoveTrayIcon();
+            PostQuitMessage(0);
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
+} // namespace
+
+int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
+    HANDLE mutex = CreateMutexW(nullptr, TRUE, APP_MUTEX_NAME);
+    if (mutex != nullptr && GetLastError() == ERROR_ALREADY_EXISTS) {
+        HWND existing = FindWindowW(nullptr, APP_TITLE_W);
+        if (existing != nullptr) {
+            PostMessageW(existing, WM_APP_SHOW_WINDOW, 0, 0);
+        }
+        CloseHandle(mutex);
+        return 0;
+    }
+
+    g_hInst = hInstance;
+    INITCOMMONCONTROLSEX icc{sizeof(icc), ICC_STANDARD_CLASSES | ICC_LINK_CLASS};
+    InitCommonControlsEx(&icc);
+
+    g_taskbarCreatedMsg = RegisterWindowMessageW(L"TaskbarCreated");
+    g_config = LoadConfig();
+
+    HWND hwnd = CreateDialogParamW(
+        hInstance,
+        MAKEINTRESOURCEW(IDD_SETTINGS_DIALOG),
+        nullptr,
+        SettingsDlgProc,
+        0
+    );
+    if (hwnd == nullptr) {
+        if (mutex != nullptr) {
+            CloseHandle(mutex);
+        }
+        return 1;
+    }
+
+    // Start hidden in tray if launched with "--minimized", otherwise show settings window on first launch.
+    int argc = 0;
+    LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+    bool startMinimized = false;
+    if (argv != nullptr) {
+        for (int i = 1; i < argc; ++i) {
+            if (wcscmp(argv[i], L"--minimized") == 0) {
+                startMinimized = true;
+                break;
+            }
+        }
+        LocalFree(argv);
+    }
+
+    if (!startMinimized) {
+        ShowSettingsWindow(hwnd);
+    }
+
+    g_keyboardHook = SetWindowsHookExW(WH_KEYBOARD_LL, LowLevelKeyboardProc, hInstance, 0);
+
+    MSG msg = {};
+    while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
+        if (!IsDialogMessageW(hwnd, &msg)) {
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+    }
+
+    if (g_keyboardHook != nullptr) {
+        UnhookWindowsHookEx(g_keyboardHook);
+        g_keyboardHook = nullptr;
+    }
+    if (mutex != nullptr) {
+        CloseHandle(mutex);
+    }
+    return static_cast<int>(msg.wParam);
+}
