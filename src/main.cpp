@@ -146,6 +146,8 @@ void ShowTrayMenu(HWND hwnd) {
 
     const bool visible = IsWindowVisible(hwnd) && !IsIconic(hwnd);
     AppendMenuW(menu, MF_STRING, IDM_TRAY_TOGGLE_WINDOW, visible ? L"Hide Settings" : L"Show Settings");
+    AppendMenuW(menu, MF_STRING, IDM_TRAY_WEBSITE, L"Website");
+    AppendMenuW(menu, MF_STRING, IDM_TRAY_GITHUB, L"Source Code");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
 
     AppendMenuW(menu, MF_STRING | (g_config.mode == DesktopMode::ActiveWindowMonitor ? MF_CHECKED : 0),
@@ -254,10 +256,6 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
                     ShellExecuteW(nullptr, L"open", APP_WEBSITE_URL, nullptr, nullptr, SW_SHOWNORMAL);
                     return TRUE;
                 }
-                if (nmhdr->idFrom == IDC_LINK_GITHUB) {
-                    ShellExecuteW(nullptr, L"open", APP_GITHUB_URL, nullptr, nullptr, SW_SHOWNORMAL);
-                    return TRUE;
-                }
             }
             break;
         }
@@ -307,6 +305,14 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
 
                 case IDM_TRAY_TOGGLE_WINDOW:
                     ToggleSettingsWindow(hwnd);
+                    return TRUE;
+
+                case IDM_TRAY_WEBSITE:
+                    ShellExecuteW(nullptr, L"open", APP_WEBSITE_URL, nullptr, nullptr, SW_SHOWNORMAL);
+                    return TRUE;
+
+                case IDM_TRAY_GITHUB:
+                    ShellExecuteW(nullptr, L"open", APP_GITHUB_URL, nullptr, nullptr, SW_SHOWNORMAL);
                     return TRUE;
 
                 case IDC_BTN_HIDE:

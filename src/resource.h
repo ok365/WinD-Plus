@@ -13,7 +13,6 @@
 #define IDC_BTN_HIDE             1008
 #define IDC_BTN_EXIT             1009
 #define IDC_LINK_WEBSITE         1010
-#define IDC_LINK_GITHUB          1011
 
 #define IDM_TRAY_TOGGLE_WINDOW   2001
 #define IDM_TRAY_MODE_ACTIVE     2002
@@ -22,3 +21,5 @@
 #define IDM_TRAY_ENABLED         2005
 #define IDM_TRAY_AUTOSTART       2006
 #define IDM_TRAY_EXIT            2007
+#define IDM_TRAY_WEBSITE         2008
+#define IDM_TRAY_GITHUB          2009

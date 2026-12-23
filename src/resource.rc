@@ -6,26 +6,24 @@
 
 IDI_APP_ICON ICON "icon.ico"
 
-IDD_SETTINGS_DIALOG DIALOGEX 0, 0, 286, 186
+IDD_SETTINGS_DIALOG DIALOGEX 0, 0, 286, 176
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
 CAPTION "WinD-Plus v1.0.0"
 FONT 9, "Segoe UI", 400, 0, 0x1
 BEGIN
-    CONTROL         "<a href=""https://it365.janqi.com/win-d-plus/"">Website</a>",IDC_LINK_WEBSITE,"SysLink",WS_TABSTOP,196,6,36,12
-    CONTROL         "<a href=""https://github.com/ok365/WinD-Plus"">GitHub</a>",IDC_LINK_GITHUB,"SysLink",WS_TABSTOP,238,6,38,12
+    GROUPBOX        "Win+D Shortcut Behavior",IDC_GROUP_MODE,10,8,266,82
+    AUTORADIOBUTTON "Active Window Monitor (minimize/restore focused monitor only)",IDC_RADIO_ACTIVE_WIN,20,24,246,14,WS_GROUP | WS_TABSTOP
+    AUTORADIOBUTTON "Cursor Monitor (minimize/restore monitor under mouse)",IDC_RADIO_CURSOR,20,44,246,14
+    AUTORADIOBUTTON "Windows Default (minimize all monitors)",IDC_RADIO_DEFAULT,20,64,246,14
 
-    GROUPBOX        "Win+D Shortcut Behavior",IDC_GROUP_MODE,10,20,266,82
-    AUTORADIOBUTTON "Active Window Monitor (minimize/restore focused monitor only)",IDC_RADIO_ACTIVE_WIN,20,36,246,14,WS_GROUP | WS_TABSTOP
-    AUTORADIOBUTTON "Cursor Monitor (minimize/restore monitor under mouse)",IDC_RADIO_CURSOR,20,56,246,14
-    AUTORADIOBUTTON "Windows Default (minimize all monitors)",IDC_RADIO_DEFAULT,20,76,246,14
+    AUTOCHECKBOX    "Enable Win+D Override",IDC_CHK_ENABLED,14,98,120,14
+    AUTOCHECKBOX    "Run at Windows Startup",IDC_CHK_AUTOSTART,152,98,120,14
 
-    AUTOCHECKBOX    "Enable Win+D Override",IDC_CHK_ENABLED,14,110,120,14
-    AUTOCHECKBOX    "Run at Windows Startup",IDC_CHK_AUTOSTART,152,110,120,14
+    LTEXT           "Status: Running (Click tray icon to show/hide)",IDC_LBL_STATUS,14,120,258,14
 
-    LTEXT           "Status: Running (Click tray icon to show/hide)",IDC_LBL_STATUS,14,132,258,14
-
-    PUSHBUTTON      "Minimize to Tray",IDC_BTN_HIDE,124,156,80,20
-    PUSHBUTTON      "Exit",IDC_BTN_EXIT,212,156,64,20
+    CONTROL         "<a href=""https://it365.janqi.com/win-d-plus/"">it365.janqi.com/win-d-plus/</a>",IDC_LINK_WEBSITE,"SysLink",WS_TABSTOP,14,151,116,12
+    PUSHBUTTON      "Minimize to Tray",IDC_BTN_HIDE,138,146,76,20
+    PUSHBUTTON      "Exit",IDC_BTN_EXIT,220,146,56,20
 END
 
 VS_VERSION_INFO VERSIONINFO
