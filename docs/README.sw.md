@@ -9,7 +9,7 @@ Zana nyepesi ya Windows inayobadilisha tabia ya mkato wa **`Win + D`** kwenye mi
 
 Kwa chaguo-msingi, kubonyeza `Win + D` kwenye Windows hupunguza madirisha kwenye skrini **zote**. **WinD-Plus** hukuwezesha kudhibiti `Win + D` kwa skrini unayofanyia kazi pekee na kuyarejesha kwa kubonyeza tena.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## Vipengele
 

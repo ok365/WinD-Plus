@@ -9,7 +9,7 @@ Koʻp monitorli tizimlarda **`Win + D`** tugmalar birikmasining ishlashini mosla
 
 Odatiy boʻlib Windows'da `Win + D` bosilganda **barcha** monitorlardagi oynalar yigʻiladi. **WinD-Plus** yordamida `Win + D` taʼsirini faqat oʻzingiz ishlayotgan monitor bilan cheklashingiz va qayta bosib tiklashingiz mumkin.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## Imkoniyatlar
 

@@ -9,7 +9,7 @@
 
 โดยปกติ การกด `Win + D` บน Windows จะย่อหน้าต่างบน **ทุกหน้าจอ** พร้อมกัน **WinD-Plus** ช่วยให้คุณจำกัด `Win + D` เฉพาะหน้าจอที่คุณกำลังใช้งานอยู่ และกดซ้ำเพื่อกู้คืนหน้าต่างเหล่านั้น
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## คุณสมบัติ
 

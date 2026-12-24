@@ -9,7 +9,7 @@ Ein schlankes Windows-Dienstprogramm zur Anpassung des **`Win + D`**-Verhaltens 
 
 Standardmäßig minimiert `Win + D` unter Windows die Fenster auf **allen** Monitoren gleichzeitig. Mit **WinD-Plus** beschränken Sie `Win + D` auf den aktuell genutzten Bildschirm – ein weiterer Druck auf `Win + D` stellt die Fenster wieder her.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## Funktionen
 

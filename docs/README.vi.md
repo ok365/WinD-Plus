@@ -9,7 +9,7 @@ Tiện ích Windows gọn nhẹ giúp tùy chỉnh hành vi phím tắt **`Win +
 
 Mặc định, nhấn `Win + D` trên Windows sẽ thu nhỏ cửa sổ trên **tất cả** màn hình. **WinD-Plus** cho phép giới hạn `Win + D` chỉ ở màn hình bạn đang làm việc và nhấn lại để khôi phục.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## Tính năng
 

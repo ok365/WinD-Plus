@@ -9,7 +9,7 @@
 
 ডিফল্টভাবে Windows-এ `Win + D` চাপলে **সব** মনিটরের উইন্ডো মিনিমাইজ হয়। **WinD-Plus** আপনাকে কেবল আপনার কাজের মনিটরটিতে `Win + D` সীমাবদ্ধ করতে এবং পুনরায় চেপে সেগুলো ফিরিয়ে আনতে দেয়।
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## বৈশিষ্ট্যসমূহ
 

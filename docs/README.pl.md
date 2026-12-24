@@ -9,7 +9,7 @@ Lekkie narzędzie dla systemu Windows dostosowujące działanie skrótu **`Win +
 
 Domyślnie naciśnięcie `Win + D` w systemie Windows minimalizuje okna na **wszystkich** monitorach. **WinD-Plus** pozwala ograniczyć `Win + D` tylko do monitora, na którym aktualnie pracujesz, a ponowne naciśnięcie przywraca te okna.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## Funkcje
 

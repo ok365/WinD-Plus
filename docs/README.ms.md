@@ -9,7 +9,7 @@ Utiliti Windows ringan yang menyesuaikan kelakuan **`Win + D`** pada tetapan ber
 
 Secara lalai, menekan `Win + D` di Windows akan meminimumkan tetingkap pada **semua** monitor. **WinD-Plus** membolehkan anda mengehadkan `Win + D` kepada monitor yang sedang digunakan sahaja dan memulihkannya apabila ditekan semula.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## Ciri-ciri
 

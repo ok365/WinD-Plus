@@ -9,7 +9,7 @@ Isang magaan na utility sa Windows na nagko-customize ng kilos ng **`Win + D`** 
 
 Bilang default, ang pagpindot ng `Win + D` sa Windows ay nagmi-minimize ng mga window sa **lahat** ng monitor. Pinapayagan ka ng **WinD-Plus** na limitahan ang `Win + D` sa monitor lamang na ginagamit mo at ibalik ito sa muling pagpindot.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## Mga Tampok
 

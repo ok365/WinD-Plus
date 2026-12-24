@@ -9,7 +9,7 @@
 
 Типово натискання `Win + D` у Windows згортає вікна на **всіх** моніторах. **WinD-Plus** дає змогу обмежити `Win + D` лише тим монітором, на якому ви працюєте, і повторним натисканням відновити його вікна.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## Можливості
 

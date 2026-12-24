@@ -9,7 +9,7 @@
 
 افتراضياً، يؤدي الضغط على `Win + D` إلى تصغير النوافذ في **جميع** الشاشات. يتيح لك **WinD-Plus** قصر تأثير `Win + D` على الشاشة التي تعمل عليها فقط، والضغط مرة أخرى لاستعادة نوافذها.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## المميزات
 

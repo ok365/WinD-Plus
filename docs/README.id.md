@@ -9,7 +9,7 @@ Utilitas Windows ringan untuk menyesuaikan perilaku **`Win + D`** pada konfigura
 
 Secara bawaan, menekan `Win + D` di Windows akan meminimalkan jendela di **semua** monitor. **WinD-Plus** membatasi `Win + D` hanya pada monitor yang sedang Anda gunakan, dan menekan ulang akan memulihkan jendelanya.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## Fitur
 

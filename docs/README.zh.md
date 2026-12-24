@@ -9,7 +9,7 @@
 
 Windows 默认按下 `Win + D` 会将**所有显示器**同时切回桌面。**WinD-Plus** 可以只对当前工作的显示器执行“显示/恢复桌面”，再次按下 `Win + D` 即可恢复刚才最小化的窗口，互不干扰其他屏幕。
 
-![WinD-Plus](images/preview-zh.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-zh.png)
 
 ## 核心特性
 

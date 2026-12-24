@@ -9,7 +9,7 @@ Una utilidad ligera para Windows que personaliza el comportamiento de **`Win + D
 
 Por defecto, pulsar `Win + D` en Windows minimiza las ventanas de **todos** los monitores. **WinD-Plus** te permite limitar `Win + D` únicamente al monitor en el que estás trabajando y volver a pulsar `Win + D` para restaurarlas.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## Características
 

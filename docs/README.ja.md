@@ -9,7 +9,7 @@
 
 Windows では通常 `Win + D` を押すと**すべてのモニター**がデスクトップ表示になります。**WinD-Plus** を使うと、作業中のモニターだけを対象に最小化・復元でき、他の画面に影響を与えません。
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## 主な機能
 

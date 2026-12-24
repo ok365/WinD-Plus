@@ -9,7 +9,7 @@
 
 عام طور پر Windows میں `Win + D` دبانے سے **تمام** مانیٹرز کی ونڈوز چھوٹی ہو جاتی ہیں۔ **WinD-Plus** کی مدد سے آپ `Win + D` کو صرف اُس مانیٹر تک محدود کر سکتے ہیں جس پر آپ کام کر رہے ہیں اور دوبارہ دبا کر اسے بحال کر سکتے ہیں۔
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## خصوصیات
 

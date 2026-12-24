@@ -11,7 +11,7 @@ A lightweight Windows utility that customizes **`Win + D`** behavior on multi-mo
 By default, pressing `Win + D` on Windows minimizes windows across **all** monitors. **WinD-Plus** lets you limit `Win + D` to only the monitor you are actually working on — and press `Win + D` again to restore those windows.  
 Windows 默认按 `Win + D` 会将所有显示器同时回到桌面。**WinD-Plus** 可仅对当前工作的显示器执行显示/恢复桌面，互不干扰其他屏幕。
 
-![WinD-Plus](docs/images/preview-en.png)
+![WinD-Plus](docs/images/WinD-Plus.exe--preview-en.png)
 
 ## Features / 核心特性
 

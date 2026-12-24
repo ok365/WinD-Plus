@@ -9,7 +9,7 @@ Un utilitaire Windows léger permettant de personnaliser le comportement de **`W
 
 Par défaut, `Win + D` réduit les fenêtres sur **tous** les écrans. **WinD-Plus** vous permet de limiter `Win + D` uniquement à l'écran sur lequel vous travaillez, et d'appuyer à nouveau pour restaurer ses fenêtres.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## Fonctionnalités
 

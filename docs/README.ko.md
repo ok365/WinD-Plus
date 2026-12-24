@@ -9,7 +9,7 @@
 
 기본적으로 Windows에서 `Win + D`를 누르면 **모든 모니터**의 창이 최소화됩니다. **WinD-Plus**를 사용하면 현재 작업 중인 모니터만 바탕 화면으로 전환하고 다시 눌러 복원할 수 있습니다.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## 주요 기능
 

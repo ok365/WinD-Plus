@@ -9,7 +9,7 @@
 
 Windows 預設按下 `Win + D` 會將**所有螢幕**同時切換回桌面。**WinD-Plus** 可以只對目前正在工作的螢幕執行「顯示/還原桌面」，再次按下 `Win + D` 即可還原剛才最小化的視窗，互不干擾其他螢幕。
 
-![WinD-Plus](images/preview-zh.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-zh.png)
 
 ## 核心特性
 

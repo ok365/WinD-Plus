@@ -9,7 +9,7 @@
 
 በነባሪነት በ Windows ላይ `Win + D` ሲጫኑ በ**ሁሉም** ማሳያዎች ላይ ያሉ መስኮቶች ይቀንሳሉ። **WinD-Plus** `Win + D` ን በሚሰሩበት ማሳያ ላይ ብቻ እንዲተገበር እና ሲጫኑ እንደገና እንዲመለስ ያስችልዎታል።
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## ዋና ባህሪያት
 

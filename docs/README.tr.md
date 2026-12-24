@@ -9,7 +9,7 @@
 
 Varsayılan olarak Windows'ta `Win + D` tuşlarına basmak **tüm** monitörlerdeki pencereleri küçültür. **WinD-Plus**, `Win + D` kısayolunu yalnızca çalıştığınız monitörle sınırlamanıza ve tekrar bastığınızda geri yüklemenize olanak tanır.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## Özellikler
 

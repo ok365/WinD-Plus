@@ -9,7 +9,7 @@ Una leggera utility per Windows che personalizza il comportamento di **`Win + D`
 
 Per impostazione predefinita, premendo `Win + D` su Windows vengono ridotte a icona le finestre su **tutti** i monitor. **WinD-Plus** ti consente di limitare `Win + D` solo al monitor su cui stai lavorando e di ripristinarle premendo nuovamente `Win + D`.
 
-![WinD-Plus](images/preview-en.png)
+![WinD-Plus](images/WinD-Plus.exe--preview-en.png)
 
 ## Funzionalità
 
