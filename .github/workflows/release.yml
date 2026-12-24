@@ -51,6 +51,29 @@ jobs:
         with:
           name: WinD-Plus ${{ github.ref_name }}
           files: build/WinD-Plus.exe
+          body: |
+            ## What is WinD-Plus?
+
+            **Stop `Win + D` from minimizing all monitors and interrupting your secondary screen!**
+            By default, pressing `Win + D` on multi-monitor Windows setups minimizes windows across every display. **WinD-Plus** customizes `Win + D` so it only shows/restores the desktop on your current active monitor, leaving your other screens untouched.
+
+            **Per-Monitor `Win + D` (Show Desktop) Customizer for Windows**
+            A lightweight, portable utility (`WinD-Plus.exe`, single executable) with three switchable modes:
+            - **Active Window Monitor**: Minimize/restore only the display containing the currently focused window.
+            - **Cursor Monitor**: Minimize/restore only the display under your mouse cursor.
+            - **Windows Default**: Use native Windows `Win + D` across all monitors.
+
+            ---
+
+            ## What's New in ${{ github.ref_name }}
+            - **Modern Card UI**: Redesigned layout with a 58px app icon, separated mode descriptions, and full compatibility across Windows 7 / 8 / 10 / 11.
+            - **30 Built-in Languages**: Auto-detects your Windows language on startup with manual switching in Settings (`(Language)` label for easy recovery).
+            - **On-Demand Portable Config**: Creates `config.ini` only when settings are changed (saves next to `WinD-Plus.exe`, or `%APPDATA%\WinD-Plus\config.ini` if read-only).
+            - **Update Checker**: Quietly checks GitHub Releases on startup and notifies in both the UI and tray menu.
+            - **Smaller Binary**: Compiled with `/O1` size optimization and `/OPT:REF /OPT:ICF`.
+
+            - **Download & Website**: https://it365.janqi.com/win-d-plus/
+            - **License**: GPL-3.0
           generate_release_notes: true
           draft: false
           prerelease: false
