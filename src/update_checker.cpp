@@ -106,7 +106,7 @@ DWORD WINAPI UpdateCheckThreadProc(LPVOID lpParam) {
         return 0;
     }
 
-    WinHttpSetTimeouts(hSession, 5000, 5000, 5000, 5000);
+    WinHttpSetTimeouts(hSession, 60000, 60000, 60000, 60000);
 
     HINTERNET hConnect = WinHttpConnect(hSession, L"api.github.com", INTERNET_DEFAULT_HTTPS_PORT, 0);
     if (hConnect == nullptr) {
