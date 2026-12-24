@@ -19,6 +19,8 @@ HINSTANCE g_hInst = nullptr;
 HWND g_mainHwnd = nullptr;
 HHOOK g_keyboardHook = nullptr;
 UINT g_taskbarCreatedMsg = 0;
+HFONT g_titleFont = nullptr;
+HICON g_headerIcon = nullptr;
 
 AppConfig g_config;
 WindowManager g_windowManager;
@@ -223,6 +225,30 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
         case WM_INITDIALOG: {
             g_mainHwnd = hwnd;
             SetWindowTextW(hwnd, APP_TITLE_W);
+
+            HDC hdc = GetDC(hwnd);
+            int dpiY = hdc != nullptr ? GetDeviceCaps(hdc, LOGPIXELSY) : 96;
+            if (hdc != nullptr) {
+                ReleaseDC(hwnd, hdc);
+            }
+
+            int titleHeight = -MulDiv(13, dpiY, 72);
+            g_titleFont = CreateFontW(
+                titleHeight, 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE,
+                DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+                CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, L"Segoe UI");
+            if (g_titleFont != nullptr) {
+                SendDlgItemMessageW(hwnd, IDC_APP_TITLE, WM_SETFONT, reinterpret_cast<WPARAM>(g_titleFont), TRUE);
+            }
+
+            int headerIconSize = MulDiv(36, dpiY, 96);
+            g_headerIcon = static_cast<HICON>(LoadImageW(
+                g_hInst, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
+                headerIconSize, headerIconSize, LR_DEFAULTCOLOR));
+            if (g_headerIcon != nullptr) {
+                SendDlgItemMessageW(hwnd, IDC_APP_ICON, STM_SETICON, reinterpret_cast<LPARAM>(g_headerIcon), 0);
+            }
+
             HICON hBigIcon = static_cast<HICON>(LoadImageW(
                 g_hInst, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
                 GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR));
@@ -234,6 +260,23 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
             AddTrayIcon(hwnd);
             SyncDialogControls(hwnd);
             return TRUE;
+        }
+
+        case WM_CTLCOLORSTATIC: {
+            HDC hdcStatic = reinterpret_cast<HDC>(wParam);
+            HWND hwndCtrl = reinterpret_cast<HWND>(lParam);
+            int ctrlId = GetDlgCtrlID(hwndCtrl);
+            if (ctrlId == IDC_APP_TITLE) {
+                SetTextColor(hdcStatic, RGB(24, 32, 48));
+                SetBkMode(hdcStatic, TRANSPARENT);
+                return reinterpret_cast<INT_PTR>(GetSysColorBrush(COLOR_3DFACE));
+            }
+            if (ctrlId == IDC_APP_DESC || ctrlId == IDC_LBL_STATUS) {
+                SetTextColor(hdcStatic, RGB(96, 104, 118));
+                SetBkMode(hdcStatic, TRANSPARENT);
+                return reinterpret_cast<INT_PTR>(GetSysColorBrush(COLOR_3DFACE));
+            }
+            break;
         }
 
         case WM_APP_TRAY: {
@@ -267,8 +310,12 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
         case WM_NOTIFY: {
             const auto* nmhdr = reinterpret_cast<const NMHDR*>(lParam);
             if (nmhdr != nullptr && (nmhdr->code == NM_CLICK || nmhdr->code == NM_RETURN)) {
-                if (nmhdr->idFrom == IDC_LINK_WEBSITE) {
+                if (nmhdr->idFrom == IDC_LINK_WEBSITE || nmhdr->idFrom == IDC_LINK_FOOTER) {
                     ShellExecuteW(nullptr, L"open", APP_WEBSITE_URL, nullptr, nullptr, SW_SHOWNORMAL);
+                    return TRUE;
+                }
+                if (nmhdr->idFrom == IDC_LINK_GITHUB) {
+                    ShellExecuteW(nullptr, L"open", APP_GITHUB_URL, nullptr, nullptr, SW_SHOWNORMAL);
                     return TRUE;
                 }
             }
@@ -352,6 +399,14 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
 
         case WM_DESTROY:
             RemoveTrayIcon();
+            if (g_titleFont != nullptr) {
+                DeleteObject(g_titleFont);
+                g_titleFont = nullptr;
+            }
+            if (g_headerIcon != nullptr) {
+                DestroyIcon(g_headerIcon);
+                g_headerIcon = nullptr;
+            }
             PostQuitMessage(0);
             return TRUE;
     }

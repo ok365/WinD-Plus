@@ -6,24 +6,32 @@
 
 IDI_APP_ICON ICON "icon.ico"
 
-IDD_SETTINGS_DIALOG DIALOGEX 0, 0, 286, 176
+IDD_SETTINGS_DIALOG DIALOGEX 0, 0, 300, 224
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
 CAPTION "WinD-Plus v1.1.0"
 FONT 9, "Segoe UI", 400, 0, 0x1
 BEGIN
-    GROUPBOX        "Win+D Shortcut Behavior",IDC_GROUP_MODE,10,8,266,82
-    AUTORADIOBUTTON "Active Window Monitor (minimize/restore focused monitor only)",IDC_RADIO_ACTIVE_WIN,20,24,246,14,WS_GROUP | WS_TABSTOP
-    AUTORADIOBUTTON "Cursor Monitor (minimize/restore monitor under mouse)",IDC_RADIO_CURSOR,20,44,246,14
-    AUTORADIOBUTTON "Windows Default (minimize all monitors)",IDC_RADIO_DEFAULT,20,64,246,14
+    ICON            "",IDC_APP_ICON,14,11,24,24,SS_ICON | SS_CENTERIMAGE
+    LTEXT           "WinD-Plus",IDC_APP_TITLE,48,11,156,16
+    CONTROL         "<a href=""https://github.com/ok365/WinD-Plus"">Code</a>",IDC_LINK_GITHUB,"SysLink",WS_TABSTOP,218,13,26,12
+    CONTROL         "<a href=""https://it365.janqi.com/win-d-plus/"">Website</a>",IDC_LINK_WEBSITE,"SysLink",WS_TABSTOP,250,13,38,12
+    LTEXT           "Win+D shortcut customization && behavior utility",IDC_APP_DESC,48,28,236,12
+    CONTROL         "",IDC_SEP_TOP,"Static",SS_ETCHEDHORZ,12,48,276,1
 
-    AUTOCHECKBOX    "Enable Win+D Override",IDC_CHK_ENABLED,14,98,120,14
-    AUTOCHECKBOX    "Run at Windows Startup",IDC_CHK_AUTOSTART,152,98,120,14
+    GROUPBOX        "Win+D Shortcut Behavior",IDC_GROUP_MODE,12,58,276,80
+    AUTORADIOBUTTON "Active Window Monitor (focused monitor only)",IDC_RADIO_ACTIVE_WIN,22,74,256,14,WS_GROUP | WS_TABSTOP
+    AUTORADIOBUTTON "Cursor Monitor (monitor under mouse cursor)",IDC_RADIO_CURSOR,22,94,256,14
+    AUTORADIOBUTTON "Windows Default (minimize all monitors)",IDC_RADIO_DEFAULT,22,114,256,14
 
-    LTEXT           "Status: Running (Click tray icon to show/hide)",IDC_LBL_STATUS,14,120,258,14
+    AUTOCHECKBOX    "Enable Win+D Override",IDC_CHK_ENABLED,16,146,126,14
+    AUTOCHECKBOX    "Run at Windows Startup",IDC_CHK_AUTOSTART,160,146,126,14
 
-    CONTROL         "<a href=""https://it365.janqi.com/win-d-plus/"">it365.janqi.com/win-d-plus/</a>",IDC_LINK_WEBSITE,"SysLink",WS_TABSTOP,14,151,116,12
-    PUSHBUTTON      "Minimize to Tray",IDC_BTN_HIDE,138,146,76,20
-    PUSHBUTTON      "Exit",IDC_BTN_EXIT,220,146,56,20
+    LTEXT           "Status: Running (Click tray icon to show/hide)",IDC_LBL_STATUS,16,168,268,12
+    CONTROL         "",IDC_SEP_BOTTOM,"Static",SS_ETCHEDHORZ,12,188,276,1
+
+    CONTROL         "<a href=""https://it365.janqi.com/win-d-plus/"">it365.janqi.com/win-d-plus/</a>",IDC_LINK_FOOTER,"SysLink",WS_TABSTOP,14,200,120,12
+    PUSHBUTTON      "Minimize to Tray",IDC_BTN_HIDE,146,195,78,20
+    PUSHBUTTON      "Exit",IDC_BTN_EXIT,230,195,58,20
 END
 
 VS_VERSION_INFO VERSIONINFO

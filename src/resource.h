@@ -13,6 +13,13 @@
 #define IDC_BTN_HIDE             1008
 #define IDC_BTN_EXIT             1009
 #define IDC_LINK_WEBSITE         1010
+#define IDC_LINK_GITHUB          1011
+#define IDC_APP_ICON             1012
+#define IDC_APP_TITLE            1013
+#define IDC_APP_DESC             1014
+#define IDC_SEP_TOP              1015
+#define IDC_SEP_BOTTOM           1016
+#define IDC_LINK_FOOTER          1017
 
 #define IDM_TRAY_TOGGLE_WINDOW   2001
 #define IDM_TRAY_MODE_ACTIVE     2002
