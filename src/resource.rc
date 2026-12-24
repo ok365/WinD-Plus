@@ -52,7 +52,7 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "Comments", "GPL-3.0 | https://it365.janqi.com/win-d-plus/"
-            VALUE "FileDescription", "WinD-Plus Multi-Monitor Win+D Utility"
+            VALUE "FileDescription", "Win+D Multi-Monitor Customizer, it365.janqi.com/win-d-plus/"
             VALUE "FileVersion", "1.1.0.0"
             VALUE "InternalName", "WinD-Plus"
             VALUE "LegalCopyright", "GPL-3.0 | https://it365.janqi.com/win-d-plus/"
