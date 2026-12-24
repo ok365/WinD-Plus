@@ -6,36 +6,36 @@
 
 IDI_APP_ICON ICON "icon.ico"
 
-IDD_SETTINGS_DIALOG DIALOGEX 0, 0, 300, 254
+IDD_SETTINGS_DIALOG DIALOGEX 0, 0, 320, 306
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
 CAPTION "WinD-Plus v1.1.0"
-FONT 9, "Segoe UI", 400, 0, 0x1
+FONT 9, "Microsoft YaHei UI", 400, 0, 0x1
 BEGIN
-    ICON            "",IDC_APP_ICON,14,11,24,24,SS_ICON | SS_CENTERIMAGE
-    LTEXT           "WinD-Plus",IDC_APP_TITLE,48,11,156,16
-    CONTROL         "<a href=""https://github.com/ok365/WinD-Plus"">Code</a>",IDC_LINK_GITHUB,"SysLink",WS_TABSTOP,218,13,26,12
-    CONTROL         "<a href=""https://it365.janqi.com/win-d-plus/"">Website</a>",IDC_LINK_WEBSITE,"SysLink",WS_TABSTOP,250,13,38,12
-    LTEXT           "Win+D shortcut customization && behavior utility",IDC_APP_DESC,48,28,236,12
-    CONTROL         "",IDC_SEP_TOP,"Static",SS_ETCHEDHORZ,12,48,276,1
+    ICON            "",IDC_APP_ICON,15,9,38,38,SS_ICON | SS_CENTERIMAGE
+    LTEXT           "WinD-Plus",IDC_APP_TITLE,62,12,160,18
+    CONTROL         "<a href=""https://github.com/ok365/WinD-Plus"">Code</a>",IDC_LINK_GITHUB,"SysLink",WS_TABSTOP,232,14,34,12
+    CONTROL         "<a href=""https://it365.janqi.com/win-d-plus/"">Website</a>",IDC_LINK_WEBSITE,"SysLink",WS_TABSTOP,270,14,36,12
+    LTEXT           "Win+D shortcut customization && behavior utility",IDC_APP_DESC,62,32,242,12
 
-    GROUPBOX        "Win+D Shortcut Behavior",IDC_GROUP_MODE,12,58,276,80
-    AUTORADIOBUTTON "Active Window Monitor (focused monitor only)",IDC_RADIO_ACTIVE_WIN,22,74,256,14,WS_GROUP | WS_TABSTOP
-    AUTORADIOBUTTON "Cursor Monitor (monitor under mouse cursor)",IDC_RADIO_CURSOR,22,94,256,14
-    AUTORADIOBUTTON "Windows Default (minimize all monitors)",IDC_RADIO_DEFAULT,22,114,256,14
+    LTEXT           "Win+D Shortcut Behavior",IDC_LBL_MODE_TITLE,24,70,272,12
+    AUTORADIOBUTTON "Active Window Monitor",IDC_RADIO_ACTIVE_WIN,24,87,272,12,WS_GROUP | WS_TABSTOP
+    LTEXT           "Minimize/restore only the monitor with the focused window",IDC_RADIO_ACTIVE_SUB,37,100,259,11
+    AUTORADIOBUTTON "Cursor Monitor",IDC_RADIO_CURSOR,24,116,272,12
+    LTEXT           "Minimize/restore only the monitor under the mouse cursor",IDC_RADIO_CURSOR_SUB,37,129,259,11
+    AUTORADIOBUTTON "Windows Default",IDC_RADIO_DEFAULT,24,145,272,12
+    LTEXT           "Minimize or restore windows across all monitors",IDC_RADIO_DEFAULT_SUB,37,158,259,11
 
-    AUTOCHECKBOX    "Enable Win+D Override",IDC_CHK_ENABLED,16,146,126,14
-    AUTOCHECKBOX    "Run at Windows Startup",IDC_CHK_AUTOSTART,160,146,126,14
+    AUTOCHECKBOX    "Enable Win+D Override",IDC_CHK_ENABLED,24,192,134,12,WS_TABSTOP
+    AUTOCHECKBOX    "Run at Windows Startup",IDC_CHK_AUTOSTART,166,192,130,12,WS_TABSTOP
+    LTEXT           "Language:",IDC_LBL_LANGUAGE,24,213,118,12
+    COMBOBOX        IDC_COMBO_LANGUAGE,146,210,148,140,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
 
-    LTEXT           "Language:",IDC_LBL_LANGUAGE,16,167,62,12
-    COMBOBOX        IDC_COMBO_LANGUAGE,82,164,120,140,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Status: Running",IDC_LBL_STATUS,18,242,284,11
+    CONTROL         "",IDC_LINK_UPDATE,"SysLink",WS_TABSTOP | NOT WS_VISIBLE,18,255,284,11
 
-    LTEXT           "Status: Running (Click tray icon to show/hide)",IDC_LBL_STATUS,16,186,268,12
-    CONTROL         "",IDC_LINK_UPDATE,"SysLink",WS_TABSTOP | NOT WS_VISIBLE,16,200,268,12
-    CONTROL         "",IDC_SEP_BOTTOM,"Static",SS_ETCHEDHORZ,12,218,276,1
-
-    CONTROL         "<a href=""https://it365.janqi.com/win-d-plus/"">it365.janqi.com/win-d-plus/</a>",IDC_LINK_FOOTER,"SysLink",WS_TABSTOP,14,230,120,12
-    PUSHBUTTON      "Minimize to Tray",IDC_BTN_HIDE,146,225,78,20
-    PUSHBUTTON      "Exit",IDC_BTN_EXIT,230,225,58,20
+    CONTROL         "<a href=""https://it365.janqi.com/win-d-plus/"">it365.janqi.com/win-d-plus/</a>",IDC_LINK_FOOTER,"SysLink",WS_TABSTOP,16,282,128,12
+    CONTROL         "Minimize to Tray",IDC_BTN_HIDE,"Button",BS_OWNERDRAW | WS_TABSTOP,162,276,78,22
+    CONTROL         "Exit",IDC_BTN_EXIT,"Button",BS_OWNERDRAW | WS_TABSTOP,246,276,58,22
 END
 
 VS_VERSION_INFO VERSIONINFO

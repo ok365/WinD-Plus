@@ -22,13 +22,71 @@ HINSTANCE g_hInst = nullptr;
 HWND g_mainHwnd = nullptr;
 HHOOK g_keyboardHook = nullptr;
 UINT g_taskbarCreatedMsg = 0;
+
 HFONT g_titleFont = nullptr;
+HFONT g_sectionFont = nullptr;
+HFONT g_subFont = nullptr;
 HICON g_headerIcon = nullptr;
+HBRUSH g_bgBrush = nullptr;
+HBRUSH g_whiteBrush = nullptr;
 
 AppConfig g_config;
 WindowManager g_windowManager;
 NOTIFYICONDATAW g_nid = {};
 std::wstring g_latestVersion;
+
+RECT DluToPxRect(HWND hwnd, int left, int top, int right, int bottom) {
+    RECT rc{left, top, right, bottom};
+    MapDialogRect(hwnd, &rc);
+    return rc;
+}
+
+void DrawRoundedCard(HDC hdc, const RECT& rc, int radius, COLORREF fillColor, COLORREF borderColor) {
+    HBRUSH brush = CreateSolidBrush(fillColor);
+    HPEN pen = CreatePen(PS_SOLID, 1, borderColor);
+    HGDIOBJ oldBrush = SelectObject(hdc, brush);
+    HGDIOBJ oldPen = SelectObject(hdc, pen);
+    RoundRect(hdc, rc.left, rc.top, rc.right, rc.bottom, radius, radius);
+    SelectObject(hdc, oldBrush);
+    SelectObject(hdc, oldPen);
+    DeleteObject(brush);
+    DeleteObject(pen);
+}
+
+void DrawCustomButton(const DRAWITEMSTRUCT* dis, bool isPrimary) {
+    if (dis == nullptr) {
+        return;
+    }
+    HDC hdc = dis->hDC;
+    RECT rc = dis->rcItem;
+    bool pressed = (dis->itemState & ODS_SELECTED) != 0;
+    bool focused = (dis->itemState & ODS_FOCUS) != 0;
+
+    // Paint outer background with footer white so rounded corners look clean.
+    FillRect(hdc, &rc, g_whiteBrush);
+
+    COLORREF fill = isPrimary
+        ? (pressed ? RGB(0, 84, 158) : RGB(0, 103, 192))
+        : (pressed ? RGB(241, 245, 249) : RGB(255, 255, 255));
+    COLORREF border = isPrimary
+        ? (focused ? RGB(0, 64, 128) : fill)
+        : (focused ? RGB(100, 116, 139) : RGB(203, 213, 225));
+    COLORREF textColor = isPrimary ? RGB(255, 255, 255) : RGB(30, 41, 59);
+
+    int radius = 10;
+    DrawRoundedCard(hdc, rc, radius, fill, border);
+
+    wchar_t text[128] = {};
+    GetWindowTextW(dis->hwndItem, text, 128);
+    SetBkMode(hdc, TRANSPARENT);
+    SetTextColor(hdc, textColor);
+    HFONT dlgFont = reinterpret_cast<HFONT>(SendMessageW(dis->hwndItem, WM_GETFONT, 0, 0));
+    HGDIOBJ oldFont = dlgFont != nullptr ? SelectObject(hdc, dlgFont) : nullptr;
+    DrawTextW(hdc, text, -1, &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    if (oldFont != nullptr) {
+        SelectObject(hdc, oldFont);
+    }
+}
 
 void SendDummyKeyToSuppressStartMenu() {
     INPUT inputs[2] = {};
@@ -110,7 +168,8 @@ void RemoveTrayIcon() {
 
 void UpdateStatusLabel(HWND hwnd) {
     const LangStrings& lang = GetLangStrings(g_config.languageCode);
-    std::wstring status = lang.statusPrefix;
+    std::wstring status = L"\x25CF ";
+    status += lang.statusPrefix;
     if (!g_config.enabled) {
         status += lang.statusPaused;
     } else {
@@ -151,10 +210,13 @@ void ApplyLanguage(HWND hwnd) {
     SetDlgItemTextW(hwnd, IDC_LINK_GITHUB, codeLink.c_str());
     SetDlgItemTextW(hwnd, IDC_LINK_WEBSITE, webLink.c_str());
 
-    SetDlgItemTextW(hwnd, IDC_GROUP_MODE, lang.groupMode);
+    SetDlgItemTextW(hwnd, IDC_LBL_MODE_TITLE, lang.groupMode);
     SetDlgItemTextW(hwnd, IDC_RADIO_ACTIVE_WIN, lang.radioActiveWin);
+    SetDlgItemTextW(hwnd, IDC_RADIO_ACTIVE_SUB, lang.radioActiveWinSub);
     SetDlgItemTextW(hwnd, IDC_RADIO_CURSOR, lang.radioCursor);
+    SetDlgItemTextW(hwnd, IDC_RADIO_CURSOR_SUB, lang.radioCursorSub);
     SetDlgItemTextW(hwnd, IDC_RADIO_DEFAULT, lang.radioDefault);
+    SetDlgItemTextW(hwnd, IDC_RADIO_DEFAULT_SUB, lang.radioDefaultSub);
     SetDlgItemTextW(hwnd, IDC_CHK_ENABLED, lang.chkEnabled);
     SetDlgItemTextW(hwnd, IDC_CHK_AUTOSTART, lang.chkAutoStart);
     SetDlgItemTextW(hwnd, IDC_LBL_LANGUAGE, lang.lblLanguage);
@@ -183,13 +245,24 @@ void InitLanguageCombo(HWND hwnd) {
     SendMessageW(combo, CB_SETCURSEL, static_cast<WPARAM>(selectedIdx), 0);
 }
 
+int GetSelectedRadioId() {
+    switch (g_config.mode) {
+        case DesktopMode::ActiveWindowMonitor:
+            return IDC_RADIO_ACTIVE_WIN;
+        case DesktopMode::CursorMonitor:
+            return IDC_RADIO_CURSOR;
+        case DesktopMode::WindowsDefault:
+            return IDC_RADIO_DEFAULT;
+    }
+    return IDC_RADIO_ACTIVE_WIN;
+}
+
 void SyncDialogControls(HWND hwnd) {
     CheckRadioButton(
         hwnd,
         IDC_RADIO_ACTIVE_WIN,
         IDC_RADIO_DEFAULT,
-        g_config.mode == DesktopMode::ActiveWindowMonitor ? IDC_RADIO_ACTIVE_WIN :
-        g_config.mode == DesktopMode::CursorMonitor ? IDC_RADIO_CURSOR : IDC_RADIO_DEFAULT
+        GetSelectedRadioId()
     );
     CheckDlgButton(hwnd, IDC_CHK_ENABLED, g_config.enabled ? BST_CHECKED : BST_UNCHECKED);
     CheckDlgButton(hwnd, IDC_CHK_AUTOSTART, g_config.autoStart ? BST_CHECKED : BST_UNCHECKED);
@@ -262,6 +335,7 @@ void ApplyModeChange(HWND hwnd, DesktopMode mode) {
         g_windowManager.ClearHistory();
         SaveConfig(g_config);
         SyncDialogControls(hwnd);
+        InvalidateRect(hwnd, nullptr, TRUE);
     }
 }
 
@@ -270,6 +344,7 @@ void ToggleEnabled(HWND hwnd) {
     g_windowManager.ClearHistory();
     SaveConfig(g_config);
     SyncDialogControls(hwnd);
+    InvalidateRect(hwnd, nullptr, TRUE);
 }
 
 void ToggleAutoStart(HWND hwnd) {
@@ -293,10 +368,29 @@ void OpenAppDirectory() {
     }
 }
 
+bool IsOnWhiteSurface(int ctrlId) {
+    return ctrlId == IDC_APP_ICON ||
+           ctrlId == IDC_APP_TITLE ||
+           ctrlId == IDC_APP_DESC ||
+           ctrlId == IDC_LINK_GITHUB ||
+           ctrlId == IDC_LINK_WEBSITE ||
+           ctrlId == IDC_LBL_MODE_TITLE ||
+           ctrlId == IDC_RADIO_ACTIVE_WIN ||
+           ctrlId == IDC_RADIO_ACTIVE_SUB ||
+           ctrlId == IDC_RADIO_CURSOR ||
+           ctrlId == IDC_RADIO_CURSOR_SUB ||
+           ctrlId == IDC_RADIO_DEFAULT ||
+           ctrlId == IDC_RADIO_DEFAULT_SUB ||
+           ctrlId == IDC_CHK_ENABLED ||
+           ctrlId == IDC_CHK_AUTOSTART ||
+           ctrlId == IDC_LBL_LANGUAGE ||
+           ctrlId == IDC_LINK_FOOTER;
+}
+
 INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
-    (void)lParam;
     if (g_taskbarCreatedMsg != 0 && msg == g_taskbarCreatedMsg) {
         AddTrayIcon(hwnd);
+        UpdateTrayTooltip();
         return TRUE;
     }
 
@@ -305,22 +399,44 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
             g_mainHwnd = hwnd;
             SetWindowTextW(hwnd, APP_TITLE_W);
 
+            g_bgBrush = CreateSolidBrush(RGB(244, 246, 249));
+            g_whiteBrush = CreateSolidBrush(RGB(255, 255, 255));
+
             HDC hdc = GetDC(hwnd);
             int dpiY = hdc != nullptr ? GetDeviceCaps(hdc, LOGPIXELSY) : 96;
             if (hdc != nullptr) {
                 ReleaseDC(hwnd, hdc);
             }
 
-            int titleHeight = -MulDiv(13, dpiY, 72);
             g_titleFont = CreateFontW(
-                titleHeight, 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE,
+                -MulDiv(15, dpiY, 72), 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE,
                 DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-                CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, L"Segoe UI");
+                CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, L"Microsoft YaHei UI");
             if (g_titleFont != nullptr) {
                 SendDlgItemMessageW(hwnd, IDC_APP_TITLE, WM_SETFONT, reinterpret_cast<WPARAM>(g_titleFont), TRUE);
             }
 
-            int headerIconSize = MulDiv(36, dpiY, 96);
+            g_sectionFont = CreateFontW(
+                -MulDiv(9, dpiY, 72), 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE,
+                DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+                CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, L"Microsoft YaHei UI");
+            if (g_sectionFont != nullptr) {
+                SendDlgItemMessageW(hwnd, IDC_LBL_MODE_TITLE, WM_SETFONT, reinterpret_cast<WPARAM>(g_sectionFont), TRUE);
+            }
+
+            g_subFont = CreateFontW(
+                -MulDiv(8, dpiY, 72), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+                DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+                CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, L"Microsoft YaHei UI");
+            if (g_subFont != nullptr) {
+                SendDlgItemMessageW(hwnd, IDC_APP_DESC, WM_SETFONT, reinterpret_cast<WPARAM>(g_subFont), TRUE);
+                SendDlgItemMessageW(hwnd, IDC_RADIO_ACTIVE_SUB, WM_SETFONT, reinterpret_cast<WPARAM>(g_subFont), TRUE);
+                SendDlgItemMessageW(hwnd, IDC_RADIO_CURSOR_SUB, WM_SETFONT, reinterpret_cast<WPARAM>(g_subFont), TRUE);
+                SendDlgItemMessageW(hwnd, IDC_RADIO_DEFAULT_SUB, WM_SETFONT, reinterpret_cast<WPARAM>(g_subFont), TRUE);
+                SendDlgItemMessageW(hwnd, IDC_LBL_STATUS, WM_SETFONT, reinterpret_cast<WPARAM>(g_subFont), TRUE);
+            }
+
+            int headerIconSize = MulDiv(58, dpiY, 96);
             g_headerIcon = static_cast<HICON>(LoadImageW(
                 g_hInst, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
                 headerIconSize, headerIconSize, LR_DEFAULTCOLOR));
@@ -336,27 +452,96 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
                 GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR));
             SendMessageW(hwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(hBigIcon ? hBigIcon : LoadIconW(nullptr, IDI_APPLICATION)));
             SendMessageW(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(hSmallIcon ? hSmallIcon : LoadIconW(nullptr, IDI_APPLICATION)));
+
             AddTrayIcon(hwnd);
             InitLanguageCombo(hwnd);
             SyncDialogControls(hwnd);
             ApplyLanguage(hwnd);
             StartAsyncUpdateCheck(hwnd, WM_APP_UPDATE_FOUND);
+
+            // Set initial focus on the active mode radio button instead of top-right links.
+            SetFocus(GetDlgItem(hwnd, GetSelectedRadioId()));
+            return FALSE;
+        }
+
+        case WM_PAINT: {
+            PAINTSTRUCT ps = {};
+            HDC hdc = BeginPaint(hwnd, &ps);
+            RECT client = {};
+            GetClientRect(hwnd, &client);
+
+            FillRect(hdc, &client, g_bgBrush);
+
+            RECT headerRc = DluToPxRect(hwnd, 0, 0, 320, 56);
+            headerRc.right = client.right;
+            FillRect(hdc, &headerRc, g_whiteBrush);
+
+            RECT card1 = DluToPxRect(hwnd, 14, 63, 306, 175);
+            DrawRoundedCard(hdc, card1, 10, RGB(255, 255, 255), RGB(226, 232, 240));
+
+            RECT card2 = DluToPxRect(hwnd, 14, 183, 306, 234);
+            DrawRoundedCard(hdc, card2, 10, RGB(255, 255, 255), RGB(226, 232, 240));
+
+            RECT footerRc = DluToPxRect(hwnd, 0, 269, 320, 306);
+            footerRc.right = client.right;
+            footerRc.bottom = client.bottom;
+            FillRect(hdc, &footerRc, g_whiteBrush);
+
+            HPEN borderPen = CreatePen(PS_SOLID, 1, RGB(226, 232, 240));
+            HGDIOBJ oldPen = SelectObject(hdc, borderPen);
+            MoveToEx(hdc, 0, headerRc.bottom, nullptr);
+            LineTo(hdc, client.right, headerRc.bottom);
+            MoveToEx(hdc, 0, footerRc.top, nullptr);
+            LineTo(hdc, client.right, footerRc.top);
+            SelectObject(hdc, oldPen);
+            DeleteObject(borderPen);
+
+            EndPaint(hwnd, &ps);
             return TRUE;
+        }
+
+        case WM_CTLCOLORDLG:
+            return reinterpret_cast<INT_PTR>(g_bgBrush);
+
+        case WM_CTLCOLORBTN: {
+            HWND hwndCtrl = reinterpret_cast<HWND>(lParam);
+            int ctrlId = GetDlgCtrlID(hwndCtrl);
+            if (IsOnWhiteSurface(ctrlId)) {
+                return reinterpret_cast<INT_PTR>(g_whiteBrush);
+            }
+            return reinterpret_cast<INT_PTR>(g_bgBrush);
         }
 
         case WM_CTLCOLORSTATIC: {
             HDC hdcStatic = reinterpret_cast<HDC>(wParam);
             HWND hwndCtrl = reinterpret_cast<HWND>(lParam);
             int ctrlId = GetDlgCtrlID(hwndCtrl);
-            if (ctrlId == IDC_APP_TITLE) {
-                SetTextColor(hdcStatic, RGB(24, 32, 48));
-                SetBkMode(hdcStatic, TRANSPARENT);
-                return reinterpret_cast<INT_PTR>(GetSysColorBrush(COLOR_3DFACE));
+
+            if (ctrlId == IDC_APP_TITLE || ctrlId == IDC_LBL_MODE_TITLE ||
+                ctrlId == IDC_LBL_LANGUAGE || ctrlId == IDC_RADIO_ACTIVE_WIN ||
+                ctrlId == IDC_RADIO_CURSOR || ctrlId == IDC_RADIO_DEFAULT ||
+                ctrlId == IDC_CHK_ENABLED || ctrlId == IDC_CHK_AUTOSTART) {
+                SetTextColor(hdcStatic, RGB(24, 32, 46));
+            } else if (ctrlId == IDC_APP_DESC || ctrlId == IDC_RADIO_ACTIVE_SUB ||
+                       ctrlId == IDC_RADIO_CURSOR_SUB || ctrlId == IDC_RADIO_DEFAULT_SUB) {
+                SetTextColor(hdcStatic, RGB(107, 114, 128));
+            } else if (ctrlId == IDC_LBL_STATUS) {
+                SetTextColor(hdcStatic, g_config.enabled ? RGB(21, 128, 61) : RGB(107, 114, 128));
             }
-            if (ctrlId == IDC_APP_DESC || ctrlId == IDC_LBL_STATUS) {
-                SetTextColor(hdcStatic, RGB(96, 104, 118));
-                SetBkMode(hdcStatic, TRANSPARENT);
-                return reinterpret_cast<INT_PTR>(GetSysColorBrush(COLOR_3DFACE));
+
+            if (IsOnWhiteSurface(ctrlId)) {
+                SetBkColor(hdcStatic, RGB(255, 255, 255));
+                return reinterpret_cast<INT_PTR>(g_whiteBrush);
+            }
+            SetBkColor(hdcStatic, RGB(244, 246, 249));
+            return reinterpret_cast<INT_PTR>(g_bgBrush);
+        }
+
+        case WM_DRAWITEM: {
+            const auto* dis = reinterpret_cast<const DRAWITEMSTRUCT*>(lParam);
+            if (dis != nullptr && (dis->CtlID == IDC_BTN_HIDE || dis->CtlID == IDC_BTN_EXIT)) {
+                DrawCustomButton(dis, dis->CtlID == IDC_BTN_HIDE);
+                return TRUE;
             }
             break;
         }
@@ -440,6 +625,7 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
                     g_windowManager.ClearHistory();
                     SaveConfig(g_config);
                     UpdateStatusLabel(hwnd);
+                    InvalidateRect(GetDlgItem(hwnd, IDC_LBL_STATUS), nullptr, TRUE);
                     return TRUE;
 
                 case IDM_TRAY_ENABLED:
@@ -464,19 +650,6 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
                     ToggleSettingsWindow(hwnd);
                     return TRUE;
 
-                case IDM_TRAY_WEBSITE:
-                case IDM_TRAY_UPDATE:
-                    ShellExecuteW(nullptr, L"open", APP_WEBSITE_URL, nullptr, nullptr, SW_SHOWNORMAL);
-                    return TRUE;
-
-                case IDM_TRAY_GITHUB:
-                    ShellExecuteW(nullptr, L"open", APP_GITHUB_URL, nullptr, nullptr, SW_SHOWNORMAL);
-                    return TRUE;
-
-                case IDM_TRAY_OPEN_DIR:
-                    OpenAppDirectory();
-                    return TRUE;
-
                 case IDC_COMBO_LANGUAGE:
                     if (HIWORD(wParam) == CBN_SELCHANGE) {
                         HWND combo = GetDlgItem(hwnd, IDC_COMBO_LANGUAGE);
@@ -499,6 +672,19 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
                 case IDM_TRAY_EXIT:
                     DestroyWindow(hwnd);
                     return TRUE;
+
+                case IDM_TRAY_WEBSITE:
+                case IDM_TRAY_UPDATE:
+                    ShellExecuteW(nullptr, L"open", APP_WEBSITE_URL, nullptr, nullptr, SW_SHOWNORMAL);
+                    return TRUE;
+
+                case IDM_TRAY_GITHUB:
+                    ShellExecuteW(nullptr, L"open", APP_GITHUB_URL, nullptr, nullptr, SW_SHOWNORMAL);
+                    return TRUE;
+
+                case IDM_TRAY_OPEN_DIR:
+                    OpenAppDirectory();
+                    return TRUE;
             }
             break;
         }
@@ -509,14 +695,12 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
 
         case WM_DESTROY:
             RemoveTrayIcon();
-            if (g_titleFont != nullptr) {
-                DeleteObject(g_titleFont);
-                g_titleFont = nullptr;
-            }
-            if (g_headerIcon != nullptr) {
-                DestroyIcon(g_headerIcon);
-                g_headerIcon = nullptr;
-            }
+            if (g_titleFont != nullptr) { DeleteObject(g_titleFont); g_titleFont = nullptr; }
+            if (g_sectionFont != nullptr) { DeleteObject(g_sectionFont); g_sectionFont = nullptr; }
+            if (g_subFont != nullptr) { DeleteObject(g_subFont); g_subFont = nullptr; }
+            if (g_headerIcon != nullptr) { DestroyIcon(g_headerIcon); g_headerIcon = nullptr; }
+            if (g_bgBrush != nullptr) { DeleteObject(g_bgBrush); g_bgBrush = nullptr; }
+            if (g_whiteBrush != nullptr) { DeleteObject(g_whiteBrush); g_whiteBrush = nullptr; }
             PostQuitMessage(0);
             return TRUE;
     }
@@ -558,7 +742,6 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
         return 1;
     }
 
-    // Start hidden in tray if launched with "--minimized", otherwise show settings window on first launch.
     int argc = 0;
     LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     bool startMinimized = false;

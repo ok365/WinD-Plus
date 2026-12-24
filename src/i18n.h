@@ -12,8 +12,11 @@ struct LangStrings {
     const wchar_t* linkWebsite;
     const wchar_t* groupMode;
     const wchar_t* radioActiveWin;
+    const wchar_t* radioActiveWinSub;
     const wchar_t* radioCursor;
+    const wchar_t* radioCursorSub;
     const wchar_t* radioDefault;
+    const wchar_t* radioDefaultSub;
     const wchar_t* chkEnabled;
     const wchar_t* chkAutoStart;
     const wchar_t* lblLanguage;

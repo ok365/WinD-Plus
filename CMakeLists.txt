@@ -43,6 +43,7 @@ endif()
 
 target_link_libraries(WinD-Plus PRIVATE
     user32
+    gdi32
     shell32
     comctl32
     advapi32
