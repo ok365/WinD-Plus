@@ -1,4 +1,4 @@
-English | [中文](docs/README.zh.md) | [繁體](docs/README.zh-tw.md) | [日本語](docs/README.ja.md) | [Deutsch](docs/README.de.md) | [Français](docs/README.fr.md) | [Español](docs/README.es.md) | [Italiano](docs/README.it.md) | [Português](docs/README.pt.md) | [한국어](docs/README.ko.md) | [Polski](docs/README.pl.md) | [Türkçe](docs/README.tr.md) | [Русский](docs/README.ru.md) | [العربية](docs/README.ar.md)
+﻿English | [中文](docs/README.zh.md) | [繁體](docs/README.zh-tw.md) | [日本語](docs/README.ja.md) | [Deutsch](docs/README.de.md) | [Français](docs/README.fr.md) | [Español](docs/README.es.md) | [Italiano](docs/README.it.md) | [Português](docs/README.pt.md) | [한국어](docs/README.ko.md) | [Polski](docs/README.pl.md) | [Türkçe](docs/README.tr.md) | [Русский](docs/README.ru.md) | [العربية](docs/README.ar.md)
 
 # WinD-Plus (`WinD-Plus.exe`)
 
@@ -10,6 +10,8 @@ A lightweight Windows utility that customizes **`Win + D`** behavior on multi-mo
 
 By default, pressing `Win + D` on Windows minimizes windows across **all** monitors. **WinD-Plus** lets you limit `Win + D` to only the monitor you are actually working on — and press `Win + D` again to restore those windows.  
 Windows 默认按 `Win + D` 会将所有显示器同时回到桌面。**WinD-Plus** 可仅对当前工作的显示器执行显示/恢复桌面，互不干扰其他屏幕。
+
+![WinD-Plus](docs/images/preview-en.png)
 
 ## Features / 核心特性
 
