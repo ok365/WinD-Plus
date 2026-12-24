@@ -817,10 +817,38 @@ const LangStrings kTe = {
     L" (కొత్తది: "
 };
 
+const LangStrings kBn = {
+    "bn", L"বাংলা",
+    L"Win+D শর্টকাট আচরণ পরিবর্তনের টুল",
+    L"কোড", L"ওয়েবসাইট",
+    L"Win+D শর্টকাট আচরণ",
+    L"সক্রিয় উইন্ডো মনিটর (শুধু ফোকাস থাকা স্ক্রিন)",
+    L"কার্সার মনিটর (মাউস পয়েন্টারের নিচের স্ক্রিন)",
+    L"Windows ডিফল্ট (সব মনিটর ছোট করুন)",
+    L"Win+D ওভাররাইড চালু করুন",
+    L"Windows শুরুর সাথে চালু করুন",
+    L"ভাষা:",
+    L"অবস্থা: ",
+    L"বিরতি (Windows ডিফল্ট Win+D ব্যবহৃত হচ্ছে)",
+    L"সক্রিয় - সক্রিয় উইন্ডো মনিটর",
+    L"সক্রিয় - কার্সার মনিটর",
+    L"সক্রিয় - Windows ডিফল্ট",
+    L"নতুন সংস্করণ", L"ওয়েবসাইট থেকে ডাউনলোড করুন",
+    L"ট্রেতে ছোট করুন", L"প্রস্থান",
+    L"সেটিংস দেখান", L"সেটিংস লুকান",
+    L"নতুন সংস্করণ ", L" - ডাউনলোড",
+    L"ওয়েবসাইট", L"সোর্স কোড",
+    L"মোড ১: সক্রিয় উইন্ডো মনিটর",
+    L"মোড ২: কার্সার মনিটর",
+    L"মোড ৩: Windows ডিফল্ট",
+    L"অ্যাপ ফোল্ডার খুলুন",
+    L" (নতুন: "
+};
+
 const std::vector<const LangStrings*> kAllLanguages = {
     &kEn, &kZh, &kZhTw, &kJa, &kDe, &kFr, &kEs, &kIt, &kPt, &kKo,
     &kPl, &kTr, &kRu, &kAr, &kHi, &kId, &kVi, &kTh, &kFil, &kMs,
-    &kFa, &kUk, &kUz, &kSw, &kAm, &kMy, &kUr, &kTa, &kTe
+    &kFa, &kUk, &kUz, &kSw, &kAm, &kMy, &kUr, &kTa, &kTe, &kBn
 };
 
 std::string ToLowerAscii(std::wstring wstr) {
