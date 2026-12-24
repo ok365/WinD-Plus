@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 
 enum class DesktopMode : int {
     ActiveWindowMonitor = 0,
@@ -10,6 +11,8 @@ struct AppConfig {
     DesktopMode mode = DesktopMode::ActiveWindowMonitor;
     bool enabled = true;
     bool autoStart = false;
+    std::string languageCode;
+    bool languageOverridden = false;
 };
 
 AppConfig LoadConfig();

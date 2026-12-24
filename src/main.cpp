@@ -1,5 +1,6 @@
 #include "app_info.h"
 #include "config.h"
+#include "i18n.h"
 #include "resource.h"
 #include "update_checker.h"
 #include "window_manager.h"
@@ -90,9 +91,10 @@ void UpdateTrayTooltip() {
     if (g_nid.hWnd == nullptr) {
         return;
     }
+    const LangStrings& lang = GetLangStrings(g_config.languageCode);
     std::wstring tip = APP_TITLE_W;
     if (!g_latestVersion.empty()) {
-        tip += L" (New: " + g_latestVersion + L")";
+        tip += std::wstring(lang.trayTipNewPrefix) + g_latestVersion + L")";
     }
     wcsncpy_s(g_nid.szTip, tip.c_str(), _TRUNCATE);
     g_nid.uFlags = NIF_TIP;
@@ -107,23 +109,78 @@ void RemoveTrayIcon() {
 }
 
 void UpdateStatusLabel(HWND hwnd) {
-    std::wstring status = L"Status: ";
+    const LangStrings& lang = GetLangStrings(g_config.languageCode);
+    std::wstring status = lang.statusPrefix;
     if (!g_config.enabled) {
-        status += L"Paused (using Windows default Win+D)";
+        status += lang.statusPaused;
     } else {
         switch (g_config.mode) {
             case DesktopMode::ActiveWindowMonitor:
-                status += L"Active - Focused Window Monitor";
+                status += lang.statusActiveWin;
                 break;
             case DesktopMode::CursorMonitor:
-                status += L"Active - Cursor Monitor";
+                status += lang.statusCursor;
                 break;
             case DesktopMode::WindowsDefault:
-                status += L"Active - Windows Default";
+                status += lang.statusDefault;
                 break;
         }
     }
     SetDlgItemTextW(hwnd, IDC_LBL_STATUS, status.c_str());
+}
+
+void UpdateBannerText(HWND hwnd) {
+    if (g_latestVersion.empty()) {
+        return;
+    }
+    const LangStrings& lang = GetLangStrings(g_config.languageCode);
+    std::wstring linkText =
+        std::wstring(lang.updateBannerPrefix) + L" " + g_latestVersion +
+        L" <a href=\"https://it365.janqi.com/win-d-plus/\">" +
+        lang.updateBannerLink + L"</a>";
+    SetDlgItemTextW(hwnd, IDC_LINK_UPDATE, linkText.c_str());
+    ShowWindow(GetDlgItem(hwnd, IDC_LINK_UPDATE), SW_SHOW);
+}
+
+void ApplyLanguage(HWND hwnd) {
+    const LangStrings& lang = GetLangStrings(g_config.languageCode);
+    SetDlgItemTextW(hwnd, IDC_APP_DESC, lang.appDesc);
+
+    std::wstring codeLink = std::wstring(L"<a href=\"https://github.com/ok365/WinD-Plus\">") + lang.linkCode + L"</a>";
+    std::wstring webLink = std::wstring(L"<a href=\"https://it365.janqi.com/win-d-plus/\">") + lang.linkWebsite + L"</a>";
+    SetDlgItemTextW(hwnd, IDC_LINK_GITHUB, codeLink.c_str());
+    SetDlgItemTextW(hwnd, IDC_LINK_WEBSITE, webLink.c_str());
+
+    SetDlgItemTextW(hwnd, IDC_GROUP_MODE, lang.groupMode);
+    SetDlgItemTextW(hwnd, IDC_RADIO_ACTIVE_WIN, lang.radioActiveWin);
+    SetDlgItemTextW(hwnd, IDC_RADIO_CURSOR, lang.radioCursor);
+    SetDlgItemTextW(hwnd, IDC_RADIO_DEFAULT, lang.radioDefault);
+    SetDlgItemTextW(hwnd, IDC_CHK_ENABLED, lang.chkEnabled);
+    SetDlgItemTextW(hwnd, IDC_CHK_AUTOSTART, lang.chkAutoStart);
+    SetDlgItemTextW(hwnd, IDC_LBL_LANGUAGE, lang.lblLanguage);
+    SetDlgItemTextW(hwnd, IDC_BTN_HIDE, lang.btnHide);
+    SetDlgItemTextW(hwnd, IDC_BTN_EXIT, lang.btnExit);
+
+    UpdateStatusLabel(hwnd);
+    UpdateBannerText(hwnd);
+    UpdateTrayTooltip();
+    InvalidateRect(hwnd, nullptr, TRUE);
+}
+
+void InitLanguageCombo(HWND hwnd) {
+    HWND combo = GetDlgItem(hwnd, IDC_COMBO_LANGUAGE);
+    if (combo == nullptr) {
+        return;
+    }
+    const auto& langs = GetAllLanguages();
+    int selectedIdx = 0;
+    for (int i = 0; i < static_cast<int>(langs.size()); ++i) {
+        SendMessageW(combo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(langs[i]->displayName));
+        if (g_config.languageCode == langs[i]->code) {
+            selectedIdx = i;
+        }
+    }
+    SendMessageW(combo, CB_SETCURSEL, static_cast<WPARAM>(selectedIdx), 0);
 }
 
 void SyncDialogControls(HWND hwnd) {
@@ -163,32 +220,33 @@ void ShowTrayMenu(HWND hwnd) {
         return;
     }
 
+    const LangStrings& lang = GetLangStrings(g_config.languageCode);
     const bool visible = IsWindowVisible(hwnd) && !IsIconic(hwnd);
-    AppendMenuW(menu, MF_STRING, IDM_TRAY_TOGGLE_WINDOW, visible ? L"Hide Settings" : L"Show Settings");
+    AppendMenuW(menu, MF_STRING, IDM_TRAY_TOGGLE_WINDOW, visible ? lang.trayHideSettings : lang.trayShowSettings);
     if (!g_latestVersion.empty()) {
-        std::wstring updateText = L"New version " + g_latestVersion + L" - Download";
+        std::wstring updateText = std::wstring(lang.trayUpdatePrefix) + g_latestVersion + lang.trayUpdateSuffix;
         AppendMenuW(menu, MF_STRING, IDM_TRAY_UPDATE, updateText.c_str());
     }
-    AppendMenuW(menu, MF_STRING, IDM_TRAY_WEBSITE, L"Website");
-    AppendMenuW(menu, MF_STRING, IDM_TRAY_GITHUB, L"Source Code");
+    AppendMenuW(menu, MF_STRING, IDM_TRAY_WEBSITE, lang.trayWebsite);
+    AppendMenuW(menu, MF_STRING, IDM_TRAY_GITHUB, lang.traySourceCode);
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
 
     AppendMenuW(menu, MF_STRING | (g_config.mode == DesktopMode::ActiveWindowMonitor ? MF_CHECKED : 0),
-                IDM_TRAY_MODE_ACTIVE, L"Mode 1: Active Window Monitor");
+                IDM_TRAY_MODE_ACTIVE, lang.trayMode1);
     AppendMenuW(menu, MF_STRING | (g_config.mode == DesktopMode::CursorMonitor ? MF_CHECKED : 0),
-                IDM_TRAY_MODE_CURSOR, L"Mode 2: Cursor Monitor");
+                IDM_TRAY_MODE_CURSOR, lang.trayMode2);
     AppendMenuW(menu, MF_STRING | (g_config.mode == DesktopMode::WindowsDefault ? MF_CHECKED : 0),
-                IDM_TRAY_MODE_DEFAULT, L"Mode 3: Windows Default");
+                IDM_TRAY_MODE_DEFAULT, lang.trayMode3);
 
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING | (g_config.enabled ? MF_CHECKED : 0),
-                IDM_TRAY_ENABLED, L"Enable Win+D Override");
+                IDM_TRAY_ENABLED, lang.chkEnabled);
     AppendMenuW(menu, MF_STRING | (g_config.autoStart ? MF_CHECKED : 0),
-                IDM_TRAY_AUTOSTART, L"Run at Windows Startup");
+                IDM_TRAY_AUTOSTART, lang.chkAutoStart);
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, IDM_TRAY_OPEN_DIR, L"Open App Folder");
+    AppendMenuW(menu, MF_STRING, IDM_TRAY_OPEN_DIR, lang.trayOpenDir);
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, IDM_TRAY_EXIT, L"Exit");
+    AppendMenuW(menu, MF_STRING, IDM_TRAY_EXIT, lang.btnExit);
 
     POINT pt = {};
     GetCursorPos(&pt);
@@ -279,7 +337,9 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
             SendMessageW(hwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(hBigIcon ? hBigIcon : LoadIconW(nullptr, IDI_APPLICATION)));
             SendMessageW(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(hSmallIcon ? hSmallIcon : LoadIconW(nullptr, IDI_APPLICATION)));
             AddTrayIcon(hwnd);
+            InitLanguageCombo(hwnd);
             SyncDialogControls(hwnd);
+            ApplyLanguage(hwnd);
             StartAsyncUpdateCheck(hwnd, WM_APP_UPDATE_FOUND);
             return TRUE;
         }
@@ -326,11 +386,7 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
             if (ver != nullptr) {
                 g_latestVersion = *ver;
                 delete ver;
-                std::wstring linkText =
-                    L"New version " + g_latestVersion +
-                    L" available! <a href=\"https://it365.janqi.com/win-d-plus/\">Download at website</a>";
-                SetDlgItemTextW(hwnd, IDC_LINK_UPDATE, linkText.c_str());
-                ShowWindow(GetDlgItem(hwnd, IDC_LINK_UPDATE), SW_SHOW);
+                UpdateBannerText(hwnd);
                 UpdateTrayTooltip();
             }
             return TRUE;
@@ -419,6 +475,20 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
 
                 case IDM_TRAY_OPEN_DIR:
                     OpenAppDirectory();
+                    return TRUE;
+
+                case IDC_COMBO_LANGUAGE:
+                    if (HIWORD(wParam) == CBN_SELCHANGE) {
+                        HWND combo = GetDlgItem(hwnd, IDC_COMBO_LANGUAGE);
+                        int idx = static_cast<int>(SendMessageW(combo, CB_GETCURSEL, 0, 0));
+                        const auto& langs = GetAllLanguages();
+                        if (idx >= 0 && idx < static_cast<int>(langs.size())) {
+                            g_config.languageCode = langs[idx]->code;
+                            g_config.languageOverridden = true;
+                            SaveConfig(g_config);
+                            ApplyLanguage(hwnd);
+                        }
+                    }
                     return TRUE;
 
                 case IDC_BTN_HIDE:

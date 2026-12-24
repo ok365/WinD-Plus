@@ -21,6 +21,8 @@
 #define IDC_SEP_BOTTOM           1016
 #define IDC_LINK_FOOTER          1017
 #define IDC_LINK_UPDATE          1018
+#define IDC_LBL_LANGUAGE         1019
+#define IDC_COMBO_LANGUAGE       1020
 
 #define IDM_TRAY_TOGGLE_WINDOW   2001
 #define IDM_TRAY_MODE_ACTIVE     2002

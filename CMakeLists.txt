@@ -10,6 +10,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_executable(WinD-Plus WIN32
     src/main.cpp
     src/config.cpp
+    src/i18n.cpp
     src/window_manager.cpp
     src/update_checker.cpp
     src/resource.rc
