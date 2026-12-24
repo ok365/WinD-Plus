@@ -11,6 +11,7 @@ add_executable(WinD-Plus WIN32
     src/main.cpp
     src/config.cpp
     src/window_manager.cpp
+    src/update_checker.cpp
     src/resource.rc
     src/app.manifest
 )
@@ -45,4 +46,5 @@ target_link_libraries(WinD-Plus PRIVATE
     comctl32
     advapi32
     dwmapi
+    winhttp
 )

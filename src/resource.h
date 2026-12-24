@@ -20,6 +20,7 @@
 #define IDC_SEP_TOP              1015
 #define IDC_SEP_BOTTOM           1016
 #define IDC_LINK_FOOTER          1017
+#define IDC_LINK_UPDATE          1018
 
 #define IDM_TRAY_TOGGLE_WINDOW   2001
 #define IDM_TRAY_MODE_ACTIVE     2002
@@ -31,3 +32,4 @@
 #define IDM_TRAY_WEBSITE         2008
 #define IDM_TRAY_GITHUB          2009
 #define IDM_TRAY_OPEN_DIR        2010
+#define IDM_TRAY_UPDATE          2011

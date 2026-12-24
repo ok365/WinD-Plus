@@ -1,6 +1,7 @@
 #include "app_info.h"
 #include "config.h"
 #include "resource.h"
+#include "update_checker.h"
 #include "window_manager.h"
 
 #include <windows.h>
@@ -13,6 +14,7 @@ namespace {
 constexpr UINT WM_APP_TRAY = WM_APP + 1;
 constexpr UINT WM_APP_TOGGLE_DESKTOP = WM_APP + 2;
 constexpr UINT WM_APP_SHOW_WINDOW = WM_APP + 3;
+constexpr UINT WM_APP_UPDATE_FOUND = WM_APP + 4;
 constexpr UINT kTrayIconId = 1;
 
 HINSTANCE g_hInst = nullptr;
@@ -25,6 +27,7 @@ HICON g_headerIcon = nullptr;
 AppConfig g_config;
 WindowManager g_windowManager;
 NOTIFYICONDATAW g_nid = {};
+std::wstring g_latestVersion;
 
 void SendDummyKeyToSuppressStartMenu() {
     INPUT inputs[2] = {};
@@ -81,6 +84,20 @@ void AddTrayIcon(HWND hwnd) {
     }
     wcsncpy_s(g_nid.szTip, APP_TITLE_W, _TRUNCATE);
     Shell_NotifyIconW(NIM_ADD, &g_nid);
+}
+
+void UpdateTrayTooltip() {
+    if (g_nid.hWnd == nullptr) {
+        return;
+    }
+    std::wstring tip = APP_TITLE_W;
+    if (!g_latestVersion.empty()) {
+        tip += L" (New: " + g_latestVersion + L")";
+    }
+    wcsncpy_s(g_nid.szTip, tip.c_str(), _TRUNCATE);
+    g_nid.uFlags = NIF_TIP;
+    Shell_NotifyIconW(NIM_MODIFY, &g_nid);
+    g_nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
 }
 
 void RemoveTrayIcon() {
@@ -148,6 +165,10 @@ void ShowTrayMenu(HWND hwnd) {
 
     const bool visible = IsWindowVisible(hwnd) && !IsIconic(hwnd);
     AppendMenuW(menu, MF_STRING, IDM_TRAY_TOGGLE_WINDOW, visible ? L"Hide Settings" : L"Show Settings");
+    if (!g_latestVersion.empty()) {
+        std::wstring updateText = L"New version " + g_latestVersion + L" - Download";
+        AppendMenuW(menu, MF_STRING, IDM_TRAY_UPDATE, updateText.c_str());
+    }
     AppendMenuW(menu, MF_STRING, IDM_TRAY_WEBSITE, L"Website");
     AppendMenuW(menu, MF_STRING, IDM_TRAY_GITHUB, L"Source Code");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
@@ -259,6 +280,7 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
             SendMessageW(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(hSmallIcon ? hSmallIcon : LoadIconW(nullptr, IDI_APPLICATION)));
             AddTrayIcon(hwnd);
             SyncDialogControls(hwnd);
+            StartAsyncUpdateCheck(hwnd, WM_APP_UPDATE_FOUND);
             return TRUE;
         }
 
@@ -299,6 +321,21 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
             return TRUE;
         }
 
+        case WM_APP_UPDATE_FOUND: {
+            auto* ver = reinterpret_cast<std::wstring*>(lParam);
+            if (ver != nullptr) {
+                g_latestVersion = *ver;
+                delete ver;
+                std::wstring linkText =
+                    L"New version " + g_latestVersion +
+                    L" available! <a href=\"https://it365.janqi.com/win-d-plus/\">Download at website</a>";
+                SetDlgItemTextW(hwnd, IDC_LINK_UPDATE, linkText.c_str());
+                ShowWindow(GetDlgItem(hwnd, IDC_LINK_UPDATE), SW_SHOW);
+                UpdateTrayTooltip();
+            }
+            return TRUE;
+        }
+
         case WM_TIMER: {
             if (wParam == 1001) {
                 KillTimer(hwnd, 1001);
@@ -310,7 +347,9 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
         case WM_NOTIFY: {
             const auto* nmhdr = reinterpret_cast<const NMHDR*>(lParam);
             if (nmhdr != nullptr && (nmhdr->code == NM_CLICK || nmhdr->code == NM_RETURN)) {
-                if (nmhdr->idFrom == IDC_LINK_WEBSITE || nmhdr->idFrom == IDC_LINK_FOOTER) {
+                if (nmhdr->idFrom == IDC_LINK_WEBSITE ||
+                    nmhdr->idFrom == IDC_LINK_FOOTER ||
+                    nmhdr->idFrom == IDC_LINK_UPDATE) {
                     ShellExecuteW(nullptr, L"open", APP_WEBSITE_URL, nullptr, nullptr, SW_SHOWNORMAL);
                     return TRUE;
                 }
@@ -370,6 +409,7 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
                     return TRUE;
 
                 case IDM_TRAY_WEBSITE:
+                case IDM_TRAY_UPDATE:
                     ShellExecuteW(nullptr, L"open", APP_WEBSITE_URL, nullptr, nullptr, SW_SHOWNORMAL);
                     return TRUE;
 

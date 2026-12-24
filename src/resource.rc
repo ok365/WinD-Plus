@@ -6,7 +6,7 @@
 
 IDI_APP_ICON ICON "icon.ico"
 
-IDD_SETTINGS_DIALOG DIALOGEX 0, 0, 300, 224
+IDD_SETTINGS_DIALOG DIALOGEX 0, 0, 300, 236
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
 CAPTION "WinD-Plus v1.1.0"
 FONT 9, "Segoe UI", 400, 0, 0x1
@@ -27,11 +27,12 @@ BEGIN
     AUTOCHECKBOX    "Run at Windows Startup",IDC_CHK_AUTOSTART,160,146,126,14
 
     LTEXT           "Status: Running (Click tray icon to show/hide)",IDC_LBL_STATUS,16,168,268,12
-    CONTROL         "",IDC_SEP_BOTTOM,"Static",SS_ETCHEDHORZ,12,188,276,1
+    CONTROL         "",IDC_LINK_UPDATE,"SysLink",WS_TABSTOP | NOT WS_VISIBLE,16,182,268,12
+    CONTROL         "",IDC_SEP_BOTTOM,"Static",SS_ETCHEDHORZ,12,200,276,1
 
-    CONTROL         "<a href=""https://it365.janqi.com/win-d-plus/"">it365.janqi.com/win-d-plus/</a>",IDC_LINK_FOOTER,"SysLink",WS_TABSTOP,14,200,120,12
-    PUSHBUTTON      "Minimize to Tray",IDC_BTN_HIDE,146,195,78,20
-    PUSHBUTTON      "Exit",IDC_BTN_EXIT,230,195,58,20
+    CONTROL         "<a href=""https://it365.janqi.com/win-d-plus/"">it365.janqi.com/win-d-plus/</a>",IDC_LINK_FOOTER,"SysLink",WS_TABSTOP,14,212,120,12
+    PUSHBUTTON      "Minimize to Tray",IDC_BTN_HIDE,146,207,78,20
+    PUSHBUTTON      "Exit",IDC_BTN_EXIT,230,207,58,20
 END
 
 VS_VERSION_INFO VERSIONINFO
