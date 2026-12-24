@@ -12,9 +12,8 @@ CAPTION "WinD-Plus v1.1.0"
 FONT 9, "Microsoft YaHei UI", 400, 0, 0x1
 BEGIN
     ICON            "",IDC_APP_ICON,15,9,38,38,SS_ICON | SS_CENTERIMAGE
-    LTEXT           "WinD-Plus",IDC_APP_TITLE,62,12,160,18
-    CONTROL         "<a href=""https://github.com/ok365/WinD-Plus"">Code</a>",IDC_LINK_GITHUB,"SysLink",WS_TABSTOP,232,14,34,12
-    CONTROL         "<a href=""https://it365.janqi.com/win-d-plus/"">Website</a>",IDC_LINK_WEBSITE,"SysLink",WS_TABSTOP,270,14,36,12
+    LTEXT           "WinD-Plus",IDC_APP_TITLE,62,12,110,18
+    CONTROL         "<a href=""https://github.com/ok365/WinD-Plus"">Code</a>   <a href=""https://it365.janqi.com/win-d-plus/"">Website</a>",IDC_LINK_HEADER,"SysLink",WS_TABSTOP,176,14,130,12
     LTEXT           "Win+D shortcut customization && behavior utility",IDC_APP_DESC,62,32,242,12
 
     LTEXT           "Win+D Shortcut Behavior",IDC_LBL_MODE_TITLE,24,70,272,12

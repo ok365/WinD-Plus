@@ -12,8 +12,7 @@
 #define IDC_LBL_STATUS           1007
 #define IDC_BTN_HIDE             1008
 #define IDC_BTN_EXIT             1009
-#define IDC_LINK_WEBSITE         1010
-#define IDC_LINK_GITHUB          1011
+#define IDC_LINK_HEADER          1010
 #define IDC_APP_ICON             1012
 #define IDC_APP_TITLE            1013
 #define IDC_APP_DESC             1014

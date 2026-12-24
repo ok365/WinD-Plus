@@ -201,14 +201,51 @@ void UpdateBannerText(HWND hwnd) {
     ShowWindow(GetDlgItem(hwnd, IDC_LINK_UPDATE), SW_SHOW);
 }
 
+void UpdateHeaderLinksLayout(HWND hwnd, const LangStrings& lang) {
+    HWND linkCtrl = GetDlgItem(hwnd, IDC_LINK_HEADER);
+    if (linkCtrl == nullptr) {
+        return;
+    }
+
+    std::wstring headerHtml =
+        std::wstring(L"<a href=\"https://github.com/ok365/WinD-Plus\">") + lang.linkCode +
+        L"</a>   <a href=\"https://it365.janqi.com/win-d-plus/\">" + lang.linkWebsite + L"</a>";
+    SetWindowTextW(linkCtrl, headerHtml.c_str());
+
+    std::wstring plainText = std::wstring(lang.linkCode) + L"   " + lang.linkWebsite;
+    HDC hdc = GetDC(linkCtrl);
+    int textWidth = 0;
+    if (hdc != nullptr) {
+        HFONT font = reinterpret_cast<HFONT>(SendMessageW(linkCtrl, WM_GETFONT, 0, 0));
+        HGDIOBJ oldFont = font != nullptr ? SelectObject(hdc, font) : nullptr;
+        SIZE sz = {};
+        if (GetTextExtentPoint32W(hdc, plainText.c_str(), static_cast<int>(plainText.size()), &sz)) {
+            textWidth = sz.cx + 6;
+        }
+        if (oldFont != nullptr) {
+            SelectObject(hdc, oldFont);
+        }
+        ReleaseDC(linkCtrl, hdc);
+    }
+
+    if (textWidth > 0) {
+        RECT anchor = DluToPxRect(hwnd, 176, 14, 306, 26);
+        int maxWidth = anchor.right - anchor.left;
+        if (textWidth > maxWidth) {
+            textWidth = maxWidth;
+        }
+        SetWindowPos(
+            linkCtrl, nullptr,
+            anchor.right - textWidth, anchor.top,
+            textWidth, anchor.bottom - anchor.top,
+            SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+}
+
 void ApplyLanguage(HWND hwnd) {
     const LangStrings& lang = GetLangStrings(g_config.languageCode);
     SetDlgItemTextW(hwnd, IDC_APP_DESC, lang.appDesc);
-
-    std::wstring codeLink = std::wstring(L"<a href=\"https://github.com/ok365/WinD-Plus\">") + lang.linkCode + L"</a>";
-    std::wstring webLink = std::wstring(L"<a href=\"https://it365.janqi.com/win-d-plus/\">") + lang.linkWebsite + L"</a>";
-    SetDlgItemTextW(hwnd, IDC_LINK_GITHUB, codeLink.c_str());
-    SetDlgItemTextW(hwnd, IDC_LINK_WEBSITE, webLink.c_str());
+    UpdateHeaderLinksLayout(hwnd, lang);
 
     SetDlgItemTextW(hwnd, IDC_LBL_MODE_TITLE, lang.groupMode);
     SetDlgItemTextW(hwnd, IDC_RADIO_ACTIVE_WIN, lang.radioActiveWin);
@@ -372,8 +409,7 @@ bool IsOnWhiteSurface(int ctrlId) {
     return ctrlId == IDC_APP_ICON ||
            ctrlId == IDC_APP_TITLE ||
            ctrlId == IDC_APP_DESC ||
-           ctrlId == IDC_LINK_GITHUB ||
-           ctrlId == IDC_LINK_WEBSITE ||
+           ctrlId == IDC_LINK_HEADER ||
            ctrlId == IDC_LBL_MODE_TITLE ||
            ctrlId == IDC_RADIO_ACTIVE_WIN ||
            ctrlId == IDC_RADIO_ACTIVE_SUB ||
@@ -588,14 +624,14 @@ INT_PTR CALLBACK SettingsDlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
         case WM_NOTIFY: {
             const auto* nmhdr = reinterpret_cast<const NMHDR*>(lParam);
             if (nmhdr != nullptr && (nmhdr->code == NM_CLICK || nmhdr->code == NM_RETURN)) {
-                if (nmhdr->idFrom == IDC_LINK_WEBSITE ||
-                    nmhdr->idFrom == IDC_LINK_FOOTER ||
-                    nmhdr->idFrom == IDC_LINK_UPDATE) {
-                    ShellExecuteW(nullptr, L"open", APP_WEBSITE_URL, nullptr, nullptr, SW_SHOWNORMAL);
+                if (nmhdr->idFrom == IDC_LINK_HEADER) {
+                    const auto* nmlink = reinterpret_cast<const NMLINK*>(lParam);
+                    const wchar_t* targetUrl = (nmlink->item.iLink == 0) ? APP_GITHUB_URL : APP_WEBSITE_URL;
+                    ShellExecuteW(nullptr, L"open", targetUrl, nullptr, nullptr, SW_SHOWNORMAL);
                     return TRUE;
                 }
-                if (nmhdr->idFrom == IDC_LINK_GITHUB) {
-                    ShellExecuteW(nullptr, L"open", APP_GITHUB_URL, nullptr, nullptr, SW_SHOWNORMAL);
+                if (nmhdr->idFrom == IDC_LINK_FOOTER || nmhdr->idFrom == IDC_LINK_UPDATE) {
+                    ShellExecuteW(nullptr, L"open", APP_WEBSITE_URL, nullptr, nullptr, SW_SHOWNORMAL);
                     return TRUE;
                 }
             }
