@@ -17,22 +17,24 @@ jobs:
         with:
           name: WinD-Plus ${{ github.ref_name }}
           body: |
-            ## What is WinD-Plus?
+            ## WinD-Plus — Make `Win+D` Only Affect Your Current Monitor (Multi-Monitor Friendly)
 
-            **Stop `Win + D` from minimizing all monitors and interrupting your secondary screen!**
-            By default, pressing `Win + D` on multi-monitor Windows setups minimizes windows across every display. **WinD-Plus** customizes `Win + D` so it only shows/restores the desktop on your current active monitor, leaving your other screens untouched.
+            Make the `Win + D` (Show/Restore Desktop) shortcut apply only to the monitor with your active window or mouse cursor—keeping your secondary screens, work, and videos completely untouched. **Free, open-source, and portable**, so native Windows `Win + D` never interrupts your workflow across all displays again.
 
-            **Per-Monitor `Win + D` (Show Desktop) Customizer for Windows**
-            A lightweight, portable utility (`WinD-Plus.exe`, single executable) with three switchable modes:
             - **Active Window Monitor**: Minimize/restore only the display containing the currently focused window.
             - **Cursor Monitor**: Minimize/restore only the display under your mouse cursor.
-            - **Windows Default**: Use native Windows `Win + D` across all monitors.
+            - **Windows Default**: Switch back to native Windows `Win + D` across all monitors anytime.
+
+            ---
+
+            ### WinD-Plus，让 Win+D 快捷键只操作当前屏幕（不干扰多显示器）
+            让 Win + D 的显示/恢复桌面快捷键只操作当前窗口所在屏幕或鼠标所在屏幕，不影响副屏工作与视频。开源免费，绿色软件。不再被Windows win+d把全部显示器显示桌面打断工作。
 
             ---
 
             ## Downloads
-            - **64-bit Windows (Recommended)**: `WinD-Plus.exe`
-            - **32-bit Windows (x86)**: `WinD-Plus-x86.exe`
+            - **64-bit Windows (Recommended)**: [WinD-Plus.exe](https://github.com/ok365/WinD-Plus/releases/download/${{ github.ref_name }}/WinD-Plus.exe)
+            - **32-bit Windows (x86)**: [WinD-Plus-x86.exe](https://github.com/ok365/WinD-Plus/releases/download/${{ github.ref_name }}/WinD-Plus-x86.exe)
             - **Website**: https://it365.janqi.com/win-d-plus/
             - **License**: GPL-3.0
           generate_release_notes: true
